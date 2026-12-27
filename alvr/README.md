@@ -20,6 +20,8 @@ Ce dossier contient tout ce qu'il faut pour les recompiler soi-même.
 | `alvr/graphics/src/lobby.rs` | Panneau d'accueil LunaQuest (titre, lune, messages) |
 | `alvr/server_openvr/cpp/alvr_server/LunaBody.*` | Suivi du corps de LunaQuest : trackers virtuels au choix et décalages (le code de l'ancien mode FBE Mix y reste, mais l'appli ne l'utilise plus) |
 | `alvr/server_openvr/cpp/alvr_server/alvr_server.cpp` | Branche LunaBody dans le pilote (réglages lus dans `%APPDATA%\LunaQuest\body.json`, écrits par LunaQuest) |
+| `alvr/server_openvr/cpp/alvr_server/Controller.*` | Une fois vues, les manettes restent connectées et suivent les mains en suivi des mains ; les mains séparées « Full Skeletal » ne sont plus créées (`alvr_server.cpp`) |
+| `alvr/server_openvr/src/lib.rs` | Le serveur ne démarre plus quand Steam charge le pilote juste pour l'interroger (ça faisait planter Steam) |
 | `alvr/xtask/src/dependencies.rs` | Versions d'outils verrouillées pour compiler sous Windows |
 | `Cargo.toml` | Version publique sans infos de débogage |
 

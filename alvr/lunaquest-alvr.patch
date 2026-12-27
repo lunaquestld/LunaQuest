@@ -724,6 +724,103 @@ index e311d00..66d594c 100644
                      );
  
                      for (joint1_idx, joint2_idx) in HAND_SKELETON_BONES {
+diff --git a/alvr/server_openvr/cpp/alvr_server/Controller.cpp b/alvr/server_openvr/cpp/alvr_server/Controller.cpp
+index c17cd98..8611e49 100644
+--- a/alvr/server_openvr/cpp/alvr_server/Controller.cpp
++++ b/alvr/server_openvr/cpp/alvr_server/Controller.cpp
+@@ -172,6 +172,49 @@ void Controller::SetButton(uint64_t id, FfiButtonValue value) {
+     }
+ }
+ 
++bool Controller::OnControllerLost(
++    uint64_t targetTimestampNs, float predictionS, const FfiHandSkeleton* handSkeleton
++) {
++    const uint64_t HOLD_NS = 3'000'000'000;
++
++    if (handSkeleton == nullptr && !m_seen) {
++        return false; // never seen: stay disconnected as before
++    }
++
++    auto pose = this->last_pose;
++    pose.deviceIsConnected = true;
++    pose.poseTimeOffset = predictionS;
++    for (int i = 0; i < 3; i++) {
++        pose.vecVelocity[i] = 0;
++        pose.vecAngularVelocity[i] = 0;
++    }
++
++    if (handSkeleton != nullptr) {
++        auto r = handSkeleton->jointRotations[0];
++        pose.qRotation = HmdQuaternion_Init(r.w, r.x, r.y, r.z);
++        for (int i = 0; i < 3; i++) {
++            pose.vecPosition[i] = handSkeleton->jointPositions[0][i];
++        }
++        pose.poseIsValid = true;
++        pose.result = vr::TrackingResult_Running_OK;
++        m_seen = true;
++        m_lastSeenNs = targetTimestampNs;
++    } else {
++        if (targetTimestampNs < m_lastSeenNs) {
++            m_lastSeenNs = targetTimestampNs; // the headset clock restarted
++        }
++        bool hold = targetTimestampNs < m_lastSeenNs + HOLD_NS;
++        pose.poseIsValid = hold;
++        pose.result = vr::TrackingResult_Running_OutOfRange;
++    }
++
++    this->submit_pose(pose);
++    m_poseTargetTimestampNs = targetTimestampNs;
++
++    // The fingers keep the last controller pose: button gestures stay the ones of a Quest controller.
++    return pose.poseIsValid;
++}
++
+ bool Controller::OnPoseUpdate(uint64_t targetTimestampNs, float predictionS, FfiHandData handData) {
+     if (this->object_id == vr::k_unTrackedDeviceIndexInvalid) {
+         return false;
+@@ -180,6 +223,13 @@ bool Controller::OnPoseUpdate(uint64_t targetTimestampNs, float predictionS, Ffi
+     auto controllerMotion = handData.controllerMotion;
+     auto handSkeleton = handData.handSkeleton;
+ 
++    // LunaQuest : les manettes restent connectées une fois vues. Si le casque passe au suivi des mains,
++    // elles suivent la main ; s'il ne voit plus rien, elles gardent un moment leur dernière position.
++    if (Settings::Instance().m_useSeparateHandTrackers && controllerMotion == nullptr
++        && (device_id == HAND_LEFT_ID || device_id == HAND_RIGHT_ID)) {
++        return this->OnControllerLost(targetTimestampNs, predictionS, handSkeleton);
++    }
++
+     bool enabledAsHandTracker = handData.isHandTracker
+         && (device_id == HAND_TRACKER_LEFT_ID || device_id == HAND_TRACKER_RIGHT_ID);
+     bool enabledAsController
+@@ -265,6 +315,10 @@ bool Controller::OnPoseUpdate(uint64_t targetTimestampNs, float predictionS, Ffi
+     this->submit_pose(pose);
+ 
+     m_poseTargetTimestampNs = targetTimestampNs;
++    if (enabled) {
++        m_seen = true;
++        m_lastSeenNs = targetTimestampNs;
++    }
+ 
+     // Early return to skip updating the skeleton
+     if (!enabled) {
+diff --git a/alvr/server_openvr/cpp/alvr_server/Controller.h b/alvr/server_openvr/cpp/alvr_server/Controller.h
+index 33cf747..0a803fc 100644
+--- a/alvr/server_openvr/cpp/alvr_server/Controller.h
++++ b/alvr/server_openvr/cpp/alvr_server/Controller.h
+@@ -25,6 +25,13 @@ private:
+ 
+     uint64_t m_poseTargetTimestampNs;
+ 
++    // LunaQuest: the controller stays connected once seen (see OnControllerLost).
++    bool m_seen = false;
++    uint64_t m_lastSeenNs = 0;
++    bool OnControllerLost(
++        uint64_t targetTimestampNs, float predictionS, const FfiHandSkeleton* handSkeleton
++    );
++
+     // These variables are used for controller hand animation
+     // todo: move to rust
+     float m_thumbTouchAnimationProgress = 0;
 diff --git a/alvr/server_openvr/cpp/alvr_server/LunaBody.cpp b/alvr/server_openvr/cpp/alvr_server/LunaBody.cpp
 new file mode 100644
 index 0000000..d6b6d1f
@@ -1462,7 +1559,7 @@ index 0000000..2cfae17
 +void Process(std::map<uint64_t, FfiDeviceMotion>& motions, const FfiDeviceMotion& head);
 +}
 diff --git a/alvr/server_openvr/cpp/alvr_server/alvr_server.cpp b/alvr/server_openvr/cpp/alvr_server/alvr_server.cpp
-index 3e2bbb0..336e0f4 100644
+index 3e2bbb0..8af2d00 100644
 --- a/alvr/server_openvr/cpp/alvr_server/alvr_server.cpp
 +++ b/alvr/server_openvr/cpp/alvr_server/alvr_server.cpp
 @@ -9,6 +9,7 @@
@@ -1493,8 +1590,34 @@ index 3e2bbb0..336e0f4 100644
          vr::VREvent_t event;
          while (vr::VRServerDriverHost()->PollNextEvent(&event, sizeof(vr::VREvent_t))) {
              if (event.eventType == vr::VREvent_Input_HapticVibration) {
-@@ -303,60 +317,25 @@ bool InitializeStreaming() {
+@@ -280,83 +294,30 @@ bool InitializeStreaming() {
+                 );
              }
+ 
+-            if (Settings::Instance().m_useSeparateHandTrackers) {
+-                auto left_hand_tracker
+-                    = new Controller(HAND_TRACKER_LEFT_ID, vr::VRSkeletalTracking_Full);
+-                if (left_hand_tracker->register_device(true)) {
+-                    g_driver_provider.left_hand_tracker
+-                        = std::unique_ptr<Controller>(left_hand_tracker);
+-                    g_driver_provider.tracked_devices.insert(
+-                        { HAND_TRACKER_LEFT_ID, g_driver_provider.left_hand_tracker.get() }
+-                    );
+-                }
+-
+-                auto right_hand_tracker
+-                    = new Controller(HAND_TRACKER_RIGHT_ID, vr::VRSkeletalTracking_Full);
+-                if (right_hand_tracker->register_device(true)) {
+-                    g_driver_provider.right_hand_tracker
+-                        = std::unique_ptr<Controller>(right_hand_tracker);
+-                    g_driver_provider.tracked_devices.insert(
+-                        { HAND_TRACKER_RIGHT_ID, g_driver_provider.right_hand_tracker.get() }
+-                    );
+-                }
+-            }
++            // LunaQuest : pas de seconde paire de manettes « mains ». Quand le casque passait au suivi des
++            // mains, SteamVR déconnectait les manettes au profit de cette paire. Les manettes suivent
++            // maintenant la main elles-mêmes (voir Controller::OnPoseUpdate).
          }
  
 -        if (Settings::Instance().m_enableBodyTrackingFakeVive) {
@@ -1573,7 +1696,7 @@ index 3e2bbb0..336e0f4 100644
                  }
              }
          }
-@@ -422,15 +401,19 @@ void SetTracking(
+@@ -422,15 +383,19 @@ void SetTracking(
          );
      }
  
@@ -1595,6 +1718,32 @@ index 3e2bbb0..336e0f4 100644
              if (maybeTracker) {
                  auto res = motionsMap.find(id);
                  auto* maybeMotion = res != motionsMap.end() ? &res->second : nullptr;
+diff --git a/alvr/server_openvr/src/lib.rs b/alvr/server_openvr/src/lib.rs
+index 8d66d79..f9debb3 100644
+--- a/alvr/server_openvr/src/lib.rs
++++ b/alvr/server_openvr/src/lib.rs
+@@ -414,6 +414,14 @@ pub unsafe extern "C" fn HmdDriverFactory(
+     interface_name: *const c_char,
+     return_code: *mut i32,
+ ) -> *mut c_void {
++    // LunaQuest: Steam also loads this driver, in "watchdog" mode, and unloads it right away. Starting
++    // the whole server there crashed Steam (threads left running in an unloaded DLL) and could compete
++    // with SteamVR for the headset. Only start when the interface we implement is requested.
++    let provider = CppOpenvrEntryPoint(interface_name, return_code);
++    if provider.is_null() {
++        return ptr::null_mut();
++    }
++
+     let Ok(driver_dir) = alvr_server_io::get_driver_dir_from_registered() else {
+         return ptr::null_mut();
+     };
+@@ -500,5 +508,5 @@ pub unsafe extern "C" fn HmdDriverFactory(
+         event_loop(events_receiver);
+     });
+ 
+-    CppOpenvrEntryPoint(interface_name, return_code)
++    provider
+ }
 diff --git a/alvr/xtask/src/dependencies.rs b/alvr/xtask/src/dependencies.rs
 index e8dd840..5a20b70 100644
 --- a/alvr/xtask/src/dependencies.rs
