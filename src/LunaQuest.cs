@@ -21,18 +21,23 @@ namespace LunaQuest
 {
     static class Program
     {
+        // Gardé dans un champ : une simple variable était libérée par .NET au bout de quelques secondes, et plusieurs
+        // LunaQuest pouvaient alors s'ouvrir et se gêner (connexions, écrans, déconnexions en double).
+        static System.Threading.Mutex single;
+
         [STAThread]
-        static void Main()
+        static int Main()
         {
+            // Relancé en administrateur juste pour mettre SteamVR comme runtime OpenXR par défaut.
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), OpenXr.ElevatedFlag) > 0) return OpenXr.ApplyElevated();
             // Un seul LunaQuest à la fois : un second lancement ramène la fenêtre déjà ouverte (ou cachée près de l'horloge).
             bool first;
-            var single = new System.Threading.Mutex(true, @"Local\LunaQuest-instance", out first);
+            single = new System.Threading.Mutex(true, @"Local\LunaQuest-instance", out first);
             if (!first)
             {
                 try { System.Threading.EventWaitHandle.OpenExisting(@"Local\LunaQuest-show").Set(); } catch { }
-                return;
+                return 0;
             }
-            GC.KeepAlive(single);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             // Thème et langue choisis dans Paramètres, appliqués avant de construire la fenêtre.
@@ -41,6 +46,120 @@ namespace LunaQuest
             Lang.Load(config.Language);
             Theme.ApplyFonts(Lang.Code);
             Application.Run(new MainForm());
+            return 0;
+        }
+    }
+
+    // ================================================================ Runtime OpenXR (BeamNG, MSFS… : les jeux OpenXR vont au runtime « par défaut » de Windows)
+
+    static class OpenXr
+    {
+        public const string ElevatedFlag = "--set-openxr";
+        const string Key64 = @"SOFTWARE\Khronos\OpenXR\1";
+        const string Key32 = @"SOFTWARE\WOW6432Node\Khronos\OpenXR\1";
+
+        static string ReadActive(string key)
+        {
+            try
+            {
+                using (var hklm = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64))
+                using (var k = hklm.OpenSubKey(key))
+                    return k == null ? null : k.GetValue("ActiveRuntime") as string;
+            }
+            catch { return null; }
+        }
+
+        // Fichier du runtime OpenXR de SteamVR : déclaré par SteamVR dans AvailableRuntimes, sinon dans le dossier de Steam.
+        static string SteamRuntime(string key, string file)
+        {
+            try
+            {
+                using (var hklm = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64))
+                using (var k = hklm.OpenSubKey(key + @"\AvailableRuntimes"))
+                    if (k != null)
+                        foreach (string name in k.GetValueNames())
+                            if (Path.GetFileName(name).Equals(file, StringComparison.OrdinalIgnoreCase) && File.Exists(name)) return name;
+            }
+            catch { }
+            try
+            {
+                string steam = Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string;
+                if (string.IsNullOrEmpty(steam)) steam = Environment.ExpandEnvironmentVariables(@"%ProgramFiles(x86)%\Steam");
+                string path = Path.Combine(steam.Replace('/', '\\'), @"steamapps\common\SteamVR\" + file);
+                if (File.Exists(path)) return path;
+            }
+            catch { }
+            return null;
+        }
+
+        public static bool SteamVrFound { get { return SteamRuntime(Key64, "steamxr_win64.json") != null; } }
+
+        public static bool IsSteamVr
+        {
+            get
+            {
+                string active = ReadActive(Key64);
+                return active != null && Path.GetFileName(active).Equals("steamxr_win64.json", StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        // Nom lisible du runtime actuel, ou null s'il n'y en a aucun.
+        public static string CurrentName
+        {
+            get
+            {
+                string active = ReadActive(Key64);
+                if (string.IsNullOrEmpty(active)) return null;
+                string a = active.ToLowerInvariant();
+                if (a.Contains("virtualdesktop") || a.Contains("virtual desktop")) return "Virtual Desktop";
+                if (a.Contains("oculus")) return "Meta Quest Link";
+                if (a.Contains("mixedreality")) return "Windows Mixed Reality";
+                if (a.Contains("varjo")) return "Varjo";
+                if (a.Contains("pimax")) return "Pimax";
+                if (a.Contains("wivrn")) return "WiVRn";
+                return Path.GetFileNameWithoutExtension(active);
+            }
+        }
+
+        // Relance LunaQuest en administrateur (Windows demande l'autorisation) pour changer le réglage.
+        // Renvoie null si c'est fait, sinon la raison.
+        public static string MakeSteamVrDefault()
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(Application.ExecutablePath, ElevatedFlag) { UseShellExecute = true, Verb = "runas" };
+                using (var p = Process.Start(psi))
+                {
+                    if (!p.WaitForExit(60000)) return "pas de réponse.";
+                    if (p.ExitCode != 0) return "échec de l'écriture du réglage.";
+                }
+                return IsSteamVr ? null : "le réglage n'a pas changé.";
+            }
+            catch (System.ComponentModel.Win32Exception e) { return e.NativeErrorCode == 1223 ? "refusé." : e.Message; }
+            catch (Exception e) { return e.Message; }
+        }
+
+        // Côté administrateur : n'écrit que les fichiers de SteamVR trouvés sur ce PC.
+        public static int ApplyElevated()
+        {
+            try
+            {
+                string x64 = SteamRuntime(Key64, "steamxr_win64.json");
+                if (x64 == null) return 2;
+                string x86 = SteamRuntime(Key32, "steamxr_win32.json");
+                if (x86 == null)
+                {
+                    string guess = Path.Combine(Path.GetDirectoryName(x64), "steamxr_win32.json");
+                    if (File.Exists(guess)) x86 = guess;
+                }
+                using (var hklm = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry64))
+                {
+                    using (var k = hklm.CreateSubKey(Key64)) k.SetValue("ActiveRuntime", x64);
+                    if (x86 != null) using (var k = hklm.CreateSubKey(Key32)) k.SetValue("ActiveRuntime", x86);
+                }
+                return 0;
+            }
+            catch { return 1; }
         }
     }
 
@@ -439,6 +558,17 @@ namespace LunaQuest
         public string[] Items;
         int selected = -1, hoverIndex = -1;
         public event EventHandler SelectionChanged;
+        public event EventHandler HoverChanged;
+        // Choix sous la souris, ou à défaut le choix actif.
+        public int ShownIndex { get { return hoverIndex >= 0 ? hoverIndex : selected; } }
+
+        void SetHover(int i)
+        {
+            if (i == hoverIndex) return;
+            hoverIndex = i;
+            Invalidate();
+            if (HoverChanged != null) HoverChanged(this, EventArgs.Empty);
+        }
 
         public Segmented(params string[] items)
         {
@@ -466,8 +596,8 @@ namespace LunaQuest
             return Math.Max(0, Math.Min(Items.Length - 1, i));
         }
 
-        protected override void OnMouseMove(MouseEventArgs e) { int i = IndexAt(e.X); if (i != hoverIndex) { hoverIndex = i; Invalidate(); } base.OnMouseMove(e); }
-        protected override void OnMouseLeave(EventArgs e) { hoverIndex = -1; base.OnMouseLeave(e); }
+        protected override void OnMouseMove(MouseEventArgs e) { SetHover(IndexAt(e.X)); base.OnMouseMove(e); }
+        protected override void OnMouseLeave(EventArgs e) { SetHover(-1); base.OnMouseLeave(e); }
         protected override void OnMouseClick(MouseEventArgs e) { if (Enabled && e.Button == MouseButtons.Left) SelectedIndex = IndexAt(e.X); base.OnMouseClick(e); }
 
         // Onglets du site : choix actif couleur lune sur texte nuit, les autres en bleu translucide.
@@ -1021,6 +1151,7 @@ namespace LunaQuest
         public string Theme = "noir", Language = "fr";
         public bool Intro = true;   // animation du sabre au démarrage
         public bool TutorialSeen;   // tuto de découverte déjà vu
+        public string TrackerWake = ""; // choix pas encore écrit dans SteamVR (« 1 » ou « 0 »), vide s'il n'y a rien à changer
 
         public Config(string path)
         {
@@ -1040,6 +1171,7 @@ namespace LunaQuest
                 if (key == "lang") Language = val;
                 if (key == "intro") Intro = val == "1";
                 if (key == "tuto") TutorialSeen = val == "1";
+                if (key == "trackerwake") TrackerWake = val;
             }
         }
 
@@ -1056,7 +1188,8 @@ namespace LunaQuest
                     "theme=" + Theme,
                     "lang=" + Language,
                     "intro=" + (Intro ? "1" : "0"),
-                    "tuto=" + (TutorialSeen ? "1" : "0")
+                    "tuto=" + (TutorialSeen ? "1" : "0"),
+                    "trackerwake=" + TrackerWake
                 });
             }
             catch { }
@@ -1092,6 +1225,56 @@ namespace LunaQuest
                     else if (key.GetValue(Name) != null) key.DeleteValue(Name, false);
                 }
             }
+        }
+    }
+
+    // ================================================================ Rapports de plantage de SteamVR (fichiers minidump de Steam)
+
+    static class VrCrash
+    {
+        public static string Latest(TimeSpan maxAge)
+        {
+            try
+            {
+                string steam = Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string;
+                if (string.IsNullOrEmpty(steam)) return null;
+                string best = null;
+                var newest = DateTime.UtcNow - maxAge;
+                foreach (var f in Directory.GetFiles(Path.Combine(steam.Replace('/', '\\'), "dumps"), "crash_vrserver.exe_*.dmp"))
+                    if (File.GetLastWriteTimeUtc(f) > newest) { best = f; newest = File.GetLastWriteTimeUtc(f); }
+                return best;
+            }
+            catch { return null; }
+        }
+
+        // Nom du fichier (pilote ou SteamVR) où le plantage a eu lieu, ou null.
+        public static string Culprit(string dump)
+        {
+            try
+            {
+                var d = File.ReadAllBytes(dump);
+                if (BitConverter.ToUInt32(d, 0) != 0x504D444D) return null; // « MDMP »
+                int count = BitConverter.ToInt32(d, 8), dir = BitConverter.ToInt32(d, 12), modules = 0, exception = 0;
+                for (int i = 0; i < count; i++)
+                {
+                    int type = BitConverter.ToInt32(d, dir + i * 12), rva = BitConverter.ToInt32(d, dir + i * 12 + 8);
+                    if (type == 4) modules = rva;
+                    else if (type == 6) exception = rva;
+                }
+                if (modules == 0 || exception == 0) return null;
+                ulong address = BitConverter.ToUInt64(d, exception + 24);
+                int n = BitConverter.ToInt32(d, modules);
+                for (int i = 0; i < n; i++)
+                {
+                    int m = modules + 4 + i * 108;
+                    ulong start = BitConverter.ToUInt64(d, m);
+                    if (address < start || address >= start + BitConverter.ToUInt32(d, m + 8)) continue;
+                    int name = BitConverter.ToInt32(d, m + 20);
+                    return Path.GetFileName(Encoding.Unicode.GetString(d, name + 4, BitConverter.ToInt32(d, name)));
+                }
+            }
+            catch { }
+            return null;
         }
     }
 
@@ -1620,6 +1803,8 @@ namespace LunaQuest
         public string AlvrPackage; // null si ALVR non installé sur le casque
         public bool Forwarded;
         public bool ClientRunning; // appli ALVR ouverte dans le casque
+        public bool ClientKnown;   // false si le casque n'a pas répondu à la question
+        public string ClientPid;
         public bool SteamVrRunning;
         public string AlvrFolder;  // null si introuvable
         public bool SessionFound;
@@ -1682,23 +1867,6 @@ namespace LunaQuest
             steamvr["supersampleScale"] = 1.0m;
             File.Copy(path, path + ".lunaquest.bak", true);
             File.WriteAllText(path, json.Serialize(root), new UTF8Encoding(false));
-        }
-
-        // Après un plantage, SteamVR bloque les drivers chargés à ce moment (« mode sans échec ») et ALVR
-        // ne se lance plus. On lève ce blocage (SteamVR doit être fermé). Renvoie true si c'était bloqué.
-        public static bool UnblockDriver(string driver)
-        {
-            string path = FilePath();
-            if (!File.Exists(path)) return false;
-            var json = new JavaScriptSerializer();
-            var root = json.DeserializeObject(File.ReadAllText(path)) as Dictionary<string, object>;
-            object o;
-            var section = root != null && root.TryGetValue("driver_" + driver, out o) ? o as Dictionary<string, object> : null;
-            if (section == null || !section.ContainsKey("blocked_by_safe_mode")) return false;
-            section.Remove("blocked_by_safe_mode");
-            File.Copy(path, path + ".lunaquest.bak", true);
-            File.WriteAllText(path, json.Serialize(root), new UTF8Encoding(false));
-            return true;
         }
 
         // Rôles donnés aux vrais trackers Vive dans SteamVR (Gérer les trackers) : numéro de série → rôle.
@@ -1915,6 +2083,7 @@ namespace LunaQuest
         Label battery;
         MoonButton btnConnect, btnAdb, btnApk, btnFolder, btnRestartVr;
         bool connectedState; // casque branché, tunnel USB ouvert et SteamVR lancé : le gros bouton devient « Déconnecter »
+        string clientPid;
         bool clientWasRunning; // appli ALVR / LunaQuest Client ouverte dans le casque au dernier relevé
         ToggleSwitch tglAuto, tglAwake, tglDesktop, tglStartup;
         DesktopViewer desktopViewer;
@@ -1955,6 +2124,7 @@ namespace LunaQuest
         {
             config = new Config(Path.Combine(appDir, "LunaQuest.ini"));
             desktopViewer = new DesktopViewer(appDir, Log);
+            soundMemory = new SoundMemory(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LunaQuest"), new WindowsSound(), Log);
 
             Text = "LunaQuest";
             ClientSize = new Size(1100, 760);
@@ -2010,6 +2180,7 @@ namespace LunaQuest
             Log(config.AlvrFolder != "" ? "ALVR trouvé : " + config.AlvrFolder : "ALVR introuvable : clique sur « Dossier ALVR… ».");
 
             Task.Run(() => DetectVbCable());
+            AfterSteamVr(); // LunaQuest fermé avant SteamVR la dernière fois
             LoadSettingsUi();
 
             timer = new Timer { Interval = 2000 };
@@ -2038,6 +2209,7 @@ namespace LunaQuest
                 if (tray != null) tray.Visible = false;
                 desktopViewer.Stop();
                 if (config.KeepAwake && last.Ready) SetKeepAwake(last.Serial, false);
+                if (!busy) AfterSteamVr();
             };
         }
 
@@ -2178,18 +2350,18 @@ namespace LunaQuest
             cards[1].Add(new Card(104, 484, 470, 112, "Casque filaire"));
             cards[1].Add(new Card(590, 484, 482, 112, "Mes préréglages"));
 
-            AddLabel(1, "Images par seconde (Hz)", Theme.Body, Theme.Soft, 124, 150);
+            var lblFps = AddLabel(1, "Images par seconde (Hz)", Theme.Body, Theme.Soft, 124, 150);
             segFps = AddTo(1, new Segmented("72", "80", "90", "120") { Location = new Point(124, 174), Size = new Size(430, 38) });
 
-            AddLabel(1, "Débit vidéo", Theme.Body, Theme.Soft, 124, 228);
+            var lblRate = AddLabel(1, "Débit vidéo", Theme.Body, Theme.Soft, 124, 228);
             lblBitrate = AddLabel(1, "", Theme.BodyBold, Theme.Text, 404, 227, 150);
             lblBitrate.TextAlign = ContentAlignment.MiddleRight;
             sldBitrate = AddTo(1, new MoonSlider(20, 300, 5) { Location = new Point(122, 252), Size = new Size(434, 30) });
 
-            AddLabel(1, "Codec", Theme.Body, Theme.Soft, 124, 296);
+            var lblCodec = AddLabel(1, "Codec", Theme.Body, Theme.Soft, 124, 296);
             segCodec = AddTo(1, new Segmented("H.264", "HEVC", "AV1") { Location = new Point(124, 320), Size = new Size(430, 38) });
 
-            AddLabel(1, "Résolution par œil (largeur en pixels)", Theme.Body, Theme.Soft, 124, 374);
+            var lblRes = AddLabel(1, "Résolution par œil (largeur en pixels)", Theme.Body, Theme.Soft, 124, 374);
             segRes = AddTo(1, new Segmented("1680", "2064", "2448", "2880", "3264", "3840") { Location = new Point(124, 398), Size = new Size(430, 38) });
 
             tglGameAudio = AddTo(1, new ToggleSwitch("Son du jeu dans le casque") { Location = new Point(610, 156), Size = new Size(440, 28) });
@@ -2199,8 +2371,8 @@ namespace LunaQuest
             AddLabel(1, "À laisser activé : sans lui, une manette peut manquer.", Theme.Small, Theme.Dim, 666, 296, 390);
             tglFoveation = AddTo(1, new ToggleSwitch("Fovéation (bords de l'image moins nets)") { Location = new Point(610, 326), Size = new Size(440, 28) });
             AddLabel(1, "Plus léger pour le câble, mais l'image paraît baveuse.", Theme.Small, Theme.Dim, 666, 354, 390);
-            tglZone = AddTo(1, new ToggleSwitch("Mémoire de zone (trackers)") { Location = new Point(610, 384), Size = new Size(440, 28) });
-            AddLabel(1, "Garde la calibration des trackers entre les sessions.", Theme.Small, Theme.Dim, 666, 412, 390);
+            tglZone = AddTo(1, new ToggleSwitch("Vue fixe (la pièce ne se décale plus)") { Location = new Point(610, 384), Size = new Size(440, 28) });
+            AddLabel(1, "Garde aussi la calibration des trackers entre les sessions.", Theme.Small, Theme.Dim, 666, 412, 390);
 
             AddLabel(1, "Nom du casque (ex. 1234.client.alvr)", Theme.Body, Theme.Soft, 124, 518);
             txtHostname = AddTo(1, new TextBox
@@ -2244,6 +2416,31 @@ namespace LunaQuest
             tglZone.CheckedChanged += dirty;
             sldBitrate.ValueChanged += delegate { lblBitrate.Text = sldBitrate.Value + " Mbit/s"; MarkDirty(); };
             txtHostname.TextChanged += dirty;
+
+            // Au survol d'un réglage de qualité : aperçu zoomé, explication et cartes graphiques conseillées.
+            qualityTip = new QualityTip();
+            Controls.Add(qualityTip);
+            Task.Run(() => Gpu.Detect());
+            AttachTip(segFps, lblFps, QualityKind.Fps, () => segFps.ShownIndex);
+            AttachTip(sldBitrate, lblRate, QualityKind.Bitrate, () => sldBitrate.Value);
+            AttachTip(segCodec, lblCodec, QualityKind.Codec, () => segCodec.ShownIndex);
+            AttachTip(segRes, lblRes, QualityKind.Resolution, () => segRes.ShownIndex);
+            AttachTip(tglFoveation, null, QualityKind.Foveation, () => tglFoveation.Checked ? 1 : 0);
+            foreach (var seg in new[] { segFps, segCodec, segRes })
+            {
+                var s = seg;
+                s.HoverChanged += delegate { qualityTip.Changed(s); };
+            }
+            sldBitrate.ValueChanged += delegate { qualityTip.Changed(sldBitrate); };
+            tglFoveation.CheckedChanged += delegate { qualityTip.Changed(tglFoveation); };
+        }
+
+        QualityTip qualityTip;
+
+        void AttachTip(Control c, Control label, QualityKind kind, Func<int> value)
+        {
+            qualityTip.Attach(c, c, kind, value);
+            if (label != null) qualityTip.Attach(label, c, kind, value);
         }
 
         // ---------------------------------------------------------------- Page Paramètres : langue, thème, démarrage
@@ -2288,6 +2485,10 @@ namespace LunaQuest
 
             var tglIntro = AddTo(4, new ToggleSwitch("Animation au démarrage (coup de sabre)") { Location = new Point(124, 590), Size = new Size(520, 28), Checked = config.Intro });
             tglIntro.CheckedChanged += delegate { config.Intro = tglIntro.Checked; config.Save(); };
+            bool wake = true;
+            try { wake = config.TrackerWake != "" ? config.TrackerWake == "1" : steamVr.OpensWithTrackers; } catch { }
+            var tglWake = AddTo(4, new ToggleSwitch("Allumer un tracker ouvre SteamVR") { Location = new Point(660, 590), Size = new Size(392, 28), Checked = wake });
+            tglWake.CheckedChanged += delegate { config.TrackerWake = tglWake.Checked ? "1" : "0"; config.Save(); Task.Run(() => ApplyTrackerWake()); };
             var replayIntro = AddButton(4, "Voir l'animation", false, 124, 636, 240, 42);
             replayIntro.Click += delegate { PlayIntro(false); };
             var replayTour = AddButton(4, "Revoir le tutoriel", false, 376, 636, 240, 42);
@@ -2653,7 +2854,7 @@ namespace LunaQuest
                 s.BodyTracking = tracking;
                 s.Save();
                 Log("Mode " + name + " activé.");
-                if (vrRunning) { Process.Start("steam://rungameid/250820"); Log("Redémarrage de SteamVR…"); }
+                if (vrRunning) { RememberSound(); Process.Start("steam://rungameid/250820"); Log("Redémarrage de SteamVR…"); }
             }, () =>
             {
                 bodyTrackingSaved = tracking;
@@ -2694,9 +2895,9 @@ namespace LunaQuest
         // Lancé avec « --tray » (démarrage de Windows) : la fenêtre reste cachée, seule l'icône apparaît.
         protected override void SetVisibleCore(bool value)
         {
-            if (startHidden && !IsHandleCreated)
+            if (startHidden && value)
             {
-                CreateHandle();
+                if (!IsHandleCreated) CreateHandle();
                 value = false;
             }
             base.SetVisibleCore(value);
@@ -2979,7 +3180,7 @@ namespace LunaQuest
 
         void Animate()
         {
-            if (WindowState == FormWindowState.Minimized) return;
+            if (WindowState == FormWindowState.Minimized || !Visible || AlvrLink.Latest != null) return; // tout le PC pour le jeu
             while (leaves.Count < 12) leaves.Add(NewLeaf(false));
             for (int i = 0; i < leaves.Count; i++)
             {
@@ -3135,9 +3336,27 @@ namespace LunaQuest
             if (values[i].Text != text) values[i].Text = text;
         }
 
+        // Journal gardé sur le PC (rien n'est envoyé), pour comprendre après coup une coupure ou un plantage.
+        static void LogToFile(string msg)
+        {
+            try
+            {
+                string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "LunaQuest", "journal.txt");
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                if (File.Exists(path) && new FileInfo(path).Length > 512 * 1024)
+                {
+                    File.Copy(path, path + ".old", true);
+                    File.Delete(path);
+                }
+                File.AppendAllText(path, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + msg + Environment.NewLine);
+            }
+            catch { }
+        }
+
         void Log(string msg)
         {
             if (InvokeRequired) { BeginInvoke(new Action<string>(Log), msg); return; }
+            LogToFile(msg);
             log.AppendText(DateTime.Now.ToString("HH:mm:ss") + "  " + Lang.T(msg) + Environment.NewLine);
         }
 
@@ -3243,7 +3462,14 @@ namespace LunaQuest
             }
 
             s.Forwarded = Adb.Run(ser + "forward --list").Out.Contains("tcp:" + AlvrControlPort);
-            if (s.AlvrPackage != null) s.ClientRunning = Adb.Run(ser + "shell pidof " + s.AlvrPackage).Out.Trim().Length > 0;
+            if (s.AlvrPackage != null)
+            {
+                var r = Adb.Run(ser + "shell pidof " + s.AlvrPackage);
+                s.ClientPid = r.Out.Trim();
+                s.ClientRunning = s.ClientPid.Length > 0;
+                // pidof répond 1 sans rien écrire quand l'appli est fermée ; toute autre erreur vient de la liaison.
+                s.ClientKnown = s.ClientRunning || (r.Code == 1 && r.Err.Trim().Length == 0);
+            }
             return s;
         }
 
@@ -3313,15 +3539,18 @@ namespace LunaQuest
             SetRow(5, s.SteamVrRunning ? Theme.Green : Theme.Dim, s.SteamVrRunning ? "Lancé" : "Fermé");
 
             bool connected = s.Ready && s.Forwarded && s.SteamVrRunning;
-            // Quitter l'appli dans le casque pendant une session = se déconnecter depuis le casque.
-            if (connectedState && connected && clientWasRunning && !s.ClientRunning && !busy)
+            // L'appli du casque s'est fermée pendant une session : quittée exprès (on déconnecte) ou plantée (on la relance).
+            if (connectedState && connected && clientWasRunning && s.ClientKnown && !s.ClientRunning && !busy)
             {
-                Log("Appli quittée dans le casque : déconnexion.");
                 clientWasRunning = false;
-                RunBusy(FullDisconnect);
+                string pid = clientPid;
+                RunBusy(() => ClientClosed(s, pid));
                 return;
             }
-            clientWasRunning = s.ClientRunning;
+            if (s.ClientKnown) clientWasRunning = s.ClientRunning;
+            if (s.ClientRunning) clientPid = s.ClientPid;
+            WatchSteamVr(s);
+            if (WatchStream(s, connected)) return;
             if (connected != connectedState)
             {
                 connectedState = connected;
@@ -3377,10 +3606,10 @@ namespace LunaQuest
                 }
                 try
                 {
-                    if (SteamVrConfig.UnblockDriver("alvr_server"))
-                        Log("ALVR avait été bloqué par SteamVR après un plantage : réactivé.");
+                    if (steamVr.ClearSafeMode())
+                        Log("SteamVR avait bloqué des pilotes après un plantage : réactivés.");
                 }
-                catch (Exception e) { Log("Impossible de réactiver ALVR dans SteamVR : " + e.Message); }
+                catch (Exception e) { Log("Impossible de réactiver les pilotes dans SteamVR : " + e.Message); }
                 try
                 {
                     var session = AlvrSession.Load(AlvrInstall.SessionPath(s.AlvrFolder));
@@ -3421,18 +3650,242 @@ namespace LunaQuest
                 }
                 catch { }
 
+            CheckOpenXr();
+
             // Le serveur ALVR tourne dans SteamVR : pas besoin d'ouvrir ALVR Dashboard.
             if (!s.SteamVrRunning)
             {
+                RememberSound();
                 try { Process.Start("steam://rungameid/250820"); Log("Lancement de SteamVR…"); }
                 catch (Exception e) { Log("Impossible de lancer SteamVR : " + e.Message); }
             }
 
             if (s.AlvrPackage == null) { Log("L'appli du casque n'est pas installée : clique sur « Installer l'appli casque »."); return; }
+            if (s.SteamVrRunning && StreamAlive(s, 7000)) { Log("Le casque est déjà connecté. Bon jeu !"); return; }
+            // Toujours repartir d'une appli neuve : restée ouverte après une coupure, elle peut refuser toute nouvelle connexion.
+            var launch = RestartClient(s);
+            Log(launch.Ok ? "ALVR lancé dans le casque. Bon jeu !" : "Lance ALVR à la main dans le casque (" + launch.All + ")");
+        }
+
+        // ---------------------------------------------------------------- Avant et après SteamVR
+
+        // SteamVR change la sortie son et le micro de Windows pour le jeu et ne les remet pas : on les note, puis on les rend.
+        readonly SteamVrSettings steamVr = new SteamVrSettings();
+        readonly SoundMemory soundMemory;
+        readonly object vrFilesLock = new object();
+        int vrLaunches;
+
+        // Juste avant de lancer SteamVR (il doit être fermé).
+        void RememberSound()
+        {
+            lock (vrFilesLock)
+            {
+                vrLaunches++;
+                try { soundMemory.Remember(AlvrSession.Load(AlvrInstall.SessionPath(config.AlvrFolder)).Microphone); }
+                catch (Exception e) { Log("Sortie son et micro non notés : " + e.Message); }
+            }
+        }
+
+        // SteamVR fermé : le son de Windows revient comme avant, et le choix en attente est écrit dans ses réglages.
+        // `launch` : ne rien faire si SteamVR a été relancé depuis (il n'apparaît qu'après quelques secondes).
+        void AfterSteamVr(int launch = -1)
+        {
+            lock (vrFilesLock)
+            {
+                if (IsRunning("vrserver") || (launch >= 0 && launch != vrLaunches)) return;
+                soundMemory.Restore();
+                ApplyTrackerWake();
+            }
+        }
+
+        // SteamVR réécrit son fichier en se fermant : on attend qu'il soit fermé (ici, ou à la fin de la session).
+        void ApplyTrackerWake()
+        {
+            lock (vrFilesLock)
+            {
+                if (config.TrackerWake == "" || IsRunning("vrserver")) return;
+                try
+                {
+                    bool wake = config.TrackerWake == "1";
+                    if (steamVr.OpensWithTrackers != wake) steamVr.OpensWithTrackers = wake;
+                    config.TrackerWake = "";
+                    config.Save();
+                }
+                catch (Exception e) { Log("Réglages de SteamVR non changés : " + e.Message); }
+            }
+        }
+
+        // SteamVR fermé poliment d'abord : il enregistre alors l'état des bases Vive. Sinon, on force.
+        static void CloseSteamVr()
+        {
+            bool asked = false;
+            for (int i = 0; i < 24 && IsRunning("vrserver"); i++)
+            {
+                if (!asked) foreach (var p in Process.GetProcessesByName("vrmonitor")) { try { asked |= p.CloseMainWindow(); } catch { } p.Dispose(); }
+                System.Threading.Thread.Sleep(250);
+            }
+            StopSteamVr();
+        }
+
+        // ---------------------------------------------------------------- Reconnexion après une coupure ou un plantage
+
+        DateTime noStreamSince = DateTime.MinValue, lastVrRestart = DateTime.MinValue;
+        bool streamSeen, vrWasRunning;
+        int recoveries;
+        const int MaxRecoveries = 3;
+
+        // Ferme puis rouvre l'appli du casque, avec des tunnels USB neufs.
+        CmdResult RestartClient(Snapshot s)
+        {
+            string ser = "-s " + s.Serial + " ";
+            Adb.Run(ser + "shell am force-stop " + s.AlvrPackage);
+            foreach (int port in new[] { AlvrControlPort, AlvrStreamPort })
+                Adb.Run(ser + "forward tcp:" + port + " tcp:" + port);
+            System.Threading.Thread.Sleep(1000);
             var launch = Adb.Run(ser + "shell monkey -p " + s.AlvrPackage + " -c android.intent.category.LAUNCHER 1");
             if (!launch.Ok || launch.All.Contains("No activities found") || launch.All.Contains("aborted"))
                 launch = Adb.Run(ser + "shell am start -n " + s.AlvrPackage + "/android.app.NativeActivity");
-            Log(launch.Ok ? "ALVR lancé dans le casque. Bon jeu !" : "Lance ALVR à la main dans le casque (" + launch.All + ")");
+            return launch;
+        }
+
+        // L'image arrive-t-elle dans le casque ? Attend une réponse sûre pendant « waitMs » au plus.
+        static bool StreamAlive(Snapshot s, int waitMs)
+        {
+            var end = DateTime.UtcNow.AddMilliseconds(waitMs);
+            while (true)
+            {
+                if (AlvrLink.Latest != null) return true;
+                if (DateTime.UtcNow >= end) break;
+                System.Threading.Thread.Sleep(250);
+            }
+            // ALVR note aussi l'état de chaque casque dans sa configuration.
+            try { return File.ReadAllText(AlvrInstall.SessionPath(s.AlvrFolder)).Replace(" ", "").Contains("\"connection_state\":\"Streaming\""); }
+            catch { return false; }
+        }
+
+        // Appelé à chaque relevé : plus d'image depuis un moment alors que tout est ouvert → on relance l'appli du casque.
+        bool WatchStream(Snapshot s, bool connected)
+        {
+            if (AlvrLink.Latest != null) { streamSeen = true; recoveries = 0; }
+            if (!s.SteamVrRunning) { streamSeen = false; recoveries = 0; }
+            if (!connected || !s.ClientRunning || AlvrLink.Latest != null) { noStreamSince = DateTime.MinValue; return false; }
+            if (noStreamSince == DateTime.MinValue) noStreamSince = DateTime.UtcNow;
+            // Premier démarrage de SteamVR : on laisse plus de temps.
+            double wait = streamSeen ? 15 : 75;
+            if (busy || recoveries >= MaxRecoveries || (DateTime.UtcNow - noStreamSince).TotalSeconds < wait) return false;
+            noStreamSince = DateTime.UtcNow;
+            RunBusy(() => RecoverStream());
+            return true;
+        }
+
+        void RecoverStream()
+        {
+            bool online = false;
+            for (int i = 0; i < 20; i++) // 5 s
+            {
+                if (AlvrLink.Latest != null) return;
+                online |= AlvrLink.Online;
+                System.Threading.Thread.Sleep(250);
+            }
+            var s = TakeSnapshot();
+            // ALVR ne répond pas encore sur le PC, ou le casque dort / montre une autre appli : rien à réparer.
+            if (!online || !s.Ready || !s.SteamVrRunning || !s.ClientRunning || StreamAlive(s, 0) || !ClientInFront(s)) return;
+            recoveries++;
+            Log("Plus d'image dans le casque : relance de l'appli du casque (" + recoveries + "/" + MaxRecoveries + ")…");
+            var r = RestartClient(s);
+            if (!r.Ok) Log("Lance ALVR à la main dans le casque (" + r.All + ")");
+            else if (recoveries == MaxRecoveries) Log("Si l'image ne revient pas, clique sur Déconnecter puis Connecter.");
+        }
+
+        static bool ClientInFront(Snapshot s)
+        {
+            string ser = "-s " + s.Serial + " ";
+            if (Adb.Run(ser + "shell \"dumpsys power | grep mWakefulness=\"").Out.Contains("Asleep")) return false;
+            string top = Adb.Run(ser + "shell \"dumpsys activity activities | grep -i ResumedActivity\"").Out.Trim();
+            return top.Length == 0 || top.Contains(s.AlvrPackage);
+        }
+
+        // Android garde la raison de chaque fermeture d'appli : plantage (3 à 7, 9, 12) ou demande de l'utilisateur.
+        static bool ClientCrashed(Snapshot s, string pid)
+        {
+            if (string.IsNullOrEmpty(pid)) return false;
+            string info = Adb.Run("-s " + s.Serial + " shell dumpsys activity exit-info " + s.AlvrPackage).Out;
+            return ExitWasCrash(info, pid);
+        }
+
+        internal static bool ExitWasCrash(string info, string pid)
+        {
+            foreach (var record in info.Split(new[] { "ApplicationExitInfo #" }, StringSplitOptions.None))
+            {
+                if (!System.Text.RegularExpressions.Regex.IsMatch(record, @"\bpid=" + pid + @"\b")) continue;
+                var m = System.Text.RegularExpressions.Regex.Match(record, @"\breason=(\d+)");
+                int reason;
+                if (!m.Success || !int.TryParse(m.Groups[1].Value, out reason)) return false;
+                return (reason >= 3 && reason <= 7) || reason == 9 || reason == 12;
+            }
+            return false;
+        }
+
+        void ClientClosed(Snapshot s, string pid)
+        {
+            System.Threading.Thread.Sleep(1000); // le temps qu'Android note la raison
+            var now = TakeSnapshot();
+            if (now.ClientRunning || !now.ClientKnown) return; // déjà rouverte, ou casque débranché entre-temps
+            if (ClientCrashed(s, pid) && recoveries < MaxRecoveries)
+            {
+                recoveries++;
+                Log("L'appli du casque a planté : relance. SteamVR et ton jeu restent ouverts.");
+                var r = RestartClient(s);
+                if (!r.Ok) Log("Lance ALVR à la main dans le casque (" + r.All + ")");
+                return;
+            }
+            Log("Appli quittée dans le casque : déconnexion.");
+            FullDisconnect();
+        }
+
+        // SteamVR a disparu : si c'est un plantage (il laisse un rapport), on dit quel pilote est en cause et on reconnecte.
+        void WatchSteamVr(Snapshot s)
+        {
+            bool gone = vrWasRunning && !s.SteamVrRunning && !busy;
+            vrWasRunning = s.SteamVrRunning;
+            if (!gone) return;
+            int launch = vrLaunches;
+            Task.Run(() =>
+            {
+                System.Threading.Thread.Sleep(3000);
+                AfterSteamVr(launch);
+                string dump = VrCrash.Latest(TimeSpan.FromMinutes(1));
+                if (dump == null || steamVr.CrashedWhileClosing()) return; // fermé normalement (Standable plante à chaque fermeture)
+                string culprit = VrCrash.Culprit(dump);
+                Log("SteamVR a planté" + (culprit != null ? " (en cause : " + culprit + ")." : "."));
+                bool again = (DateTime.UtcNow - lastVrRestart).TotalMinutes < 5;
+                if (again) Log("Deuxième plantage en peu de temps : clique sur Connecter quand tu veux réessayer.");
+                if (again || !config.AutoConnect || !s.Ready) return;
+                lastVrRestart = DateTime.UtcNow;
+                BeginInvoke(new Action(() => RunBusy(() =>
+                {
+                    Log("Reconnexion automatique…");
+                    StopSteamVr();
+                    System.Threading.Thread.Sleep(2000);
+                    Connect();
+                })));
+            });
+        }
+
+        // Les jeux OpenXR (BeamNG, MSFS…) vont au runtime « par défaut » de Windows : s'il s'agit d'un autre
+        // (Virtual Desktop, Quest Link…), ils ne voient pas le casque. On remet SteamVR, une demande par séance.
+        bool openXrAsked;
+        void CheckOpenXr()
+        {
+            if (openXrAsked || OpenXr.IsSteamVr || !OpenXr.SteamVrFound) return;
+            openXrAsked = true;
+            string current = OpenXr.CurrentName;
+            Log(current == null
+                ? "Aucun runtime OpenXR par défaut : correction (accepte la demande de Windows)."
+                : "Les jeux OpenXR (BeamNG…) utilisent " + current + " au lieu de SteamVR : correction (accepte la demande de Windows).");
+            string error = OpenXr.MakeSteamVrDefault();
+            if (error == null) Log("SteamVR est maintenant le runtime OpenXR par défaut.");
+            else Log("Runtime OpenXR non changé (" + Lang.T(error).TrimEnd('.', '。') + ") : dans SteamVR, Paramètres › OpenXR › Définir SteamVR comme runtime OpenXR.");
         }
 
         // Ferme le jeu VR, SteamVR et ALVR dans le casque ; LunaQuest reste ouvert pour se reconnecter.
@@ -3448,8 +3901,10 @@ namespace LunaQuest
             }
             int games = CloseVrGames();
             if (games > 0) Log(games == 1 ? "Jeu VR fermé." : games + " jeux VR fermés.");
-            StopSteamVr();
+            CloseSteamVr();
+            vrWasRunning = false; // fermé exprès : pas une disparition à surveiller
             Log("SteamVR fermé.");
+            AfterSteamVr();
 
             var s = TakeSnapshot();
             if (s.Ready)
@@ -3469,13 +3924,14 @@ namespace LunaQuest
             Log("Redémarrage de SteamVR…");
             StopSteamVr();
             System.Threading.Thread.Sleep(2000);
+            RememberSound();
             try { Process.Start("steam://rungameid/250820"); } catch (Exception e) { Log("Impossible de lancer SteamVR : " + e.Message); return; }
             // On relance aussi ALVR dans le casque pour qu'il se reconnecte tout de suite.
             var s = TakeSnapshot();
             if (s.Ready && s.AlvrPackage != null)
             {
                 System.Threading.Thread.Sleep(6000);
-                Adb.Run("-s " + s.Serial + " shell monkey -p " + s.AlvrPackage + " -c android.intent.category.LAUNCHER 1");
+                RestartClient(s);
             }
             Log("SteamVR relancé.");
         }
@@ -3485,7 +3941,7 @@ namespace LunaQuest
         {
             "vrserver", "vrmonitor", "vrcompositor", "vrdashboard", "vrwebhelper", "vrstartup", "vrcmd", "ALVR Dashboard",
             "SpaceCalibrator", "OVR Toolkit", "OVR Toolkit Settings", "AdvancedSettings", "Standable", "steam", "steamwebhelper",
-            "obs64", "obs32", "Discord", "explorer", "LunaQuest"
+            "obs64", "obs32", "Discord", "explorer", "LunaQuest", "SunQuest"
         };
 
         // Un jeu VR est un programme qui a chargé OpenVR ou OpenXR (VRChat, Beat Saber lancé par BSManager, etc.).
@@ -3573,6 +4029,9 @@ namespace LunaQuest
 
         void InstallApk()
         {
+            // ADB (l'outil d'Android) est téléchargé chez Google la première fois.
+            if (Adb.Path == null) { RunBusy(InstallAdb, () => { if (Adb.Path != null) Log("Branche le casque avec un câble USB, accepte le débogage dans le casque, puis clique de nouveau."); }); return; }
+            if (last.Serial != null && !last.Ready) { Log("Accepte « Autoriser le débogage USB » dans le casque, puis clique de nouveau."); return; }
             if (!last.Ready) { Log("Branche et autorise le casque avant d'installer l'appli du casque."); return; }
             // L'installateur fournit LunaQuest Client à côté de l'exe ; sinon on demande l'APK à installer.
             string apk = Path.Combine(appDir, "LunaQuest-Client.apk");
@@ -3820,6 +4279,7 @@ namespace LunaQuest
                 }
                 if (vrRunning)
                 {
+                    RememberSound();
                     Process.Start("steam://rungameid/250820");
                     Log("Redémarrage de SteamVR…");
                 }

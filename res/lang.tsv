@@ -67,8 +67,8 @@ Mains squelettiques (suivi des mains)	Skeletal hands (hand tracking)	骨骼手�
 À laisser activé : sans lui, une manette peut manquer.	Leave it on: without it, a controller may be missing.	请保持开启：否则可能缺少一个手柄。	オンのままに：オフだとコントローラーが認識されないことがあります。
 Fovéation (bords de l'image moins nets)	Foveation (less sharp image edges)	注视点渲染（画面边缘较模糊）	フォービエーション（映像の端がぼやける）
 Plus léger pour le câble, mais l'image paraît baveuse.	Lighter for the cable, but the image looks smeary.	减轻线缆负担，但画面会显得模糊。	ケーブルの負担は減りますが、映像がにじんで見えます。
-Mémoire de zone (trackers)	Play area memory (trackers)	区域记忆（追踪器）	エリア記憶（トラッカー）
-Garde la calibration des trackers entre les sessions.	Keeps the tracker calibration between sessions.	在会话之间保留追踪器校准。	セッション間でトラッカーのキャリブレーションを保持します。
+Vue fixe (la pièce ne se décale plus)	Fixed view (the room no longer shifts)	固定视角（房间不再偏移）	視点固定（部屋がずれない）
+Garde aussi la calibration des trackers entre les sessions.	Also keeps the tracker calibration between sessions.	在会话之间保留追踪器校准。	セッション間でトラッカーのキャリブレーションを保持します。
 Nom du casque (ex. 1234.client.alvr)	Headset name (e.g. 1234.client.alvr)	头显名称（例如 1234.client.alvr）	ヘッドセット名（例：1234.client.alvr）
 Charger	Load	载入	読み込み
 Sauvegarder	Save	保存	保存
@@ -331,3 +331,75 @@ C'est parti !	Let's go!	开始吧！	はじめよう！
 Manettes réglées sur celles du 	Controllers set to those of the 	手柄已设为 	コントローラーを次の機種に合わせました：
 Les manettes du 	The controllers of the 	下次启动 SteamVR 时将使用 	次回 SteamVR 起動時に 
  seront utilisées au prochain lancement de SteamVR (Relancer SteamVR).	 will be used the next time SteamVR starts (Restart SteamVR).	 的手柄（重启 SteamVR）。	 のコントローラーを使います（SteamVR を再起動）。
+Aucun runtime OpenXR par défaut : correction (accepte la demande de Windows).	No default OpenXR runtime: fixing it (accept the Windows prompt).	没有默认的 OpenXR 运行时：正在修复（请接受 Windows 的请求）。	既定の OpenXR ランタイムがありません：修正します（Windows の確認を許可してください）。
+Les jeux OpenXR (BeamNG…) utilisent 	OpenXR games (BeamNG…) use 	OpenXR 游戏（BeamNG…）正在使用 	OpenXR ゲーム（BeamNG…）は 
+ au lieu de SteamVR : correction (accepte la demande de Windows).	 instead of SteamVR: fixing it (accept the Windows prompt).	 而不是 SteamVR：正在修复（请接受 Windows 的请求）。	 を使っています（SteamVR ではありません）：修正します（Windows の確認を許可してください）。
+SteamVR est maintenant le runtime OpenXR par défaut.	SteamVR is now the default OpenXR runtime.	SteamVR 现在是默认的 OpenXR 运行时。	SteamVR が既定の OpenXR ランタイムになりました。
+Runtime OpenXR non changé (	OpenXR runtime not changed (	OpenXR 运行时未更改（	OpenXR ランタイムは変更されていません（
+) : dans SteamVR, Paramètres › OpenXR › Définir SteamVR comme runtime OpenXR.	): in SteamVR, Settings › OpenXR › Set SteamVR as OpenXR Runtime.	）：在 SteamVR 中，设置 › OpenXR › 将 SteamVR 设为 OpenXR 运行时。	）：SteamVR の 設定 › OpenXR › SteamVR を OpenXR ランタイムに設定。
+refusé.	declined.	已拒绝。	拒否されました。
+échec de l'écriture du réglage.	could not write the setting.	无法写入设置。	設定を書き込めませんでした。
+le réglage n'a pas changé.	the setting did not change.	设置没有改变。	設定は変わりませんでした。
+Écrans PC : 	PC screens: 	电脑屏幕：	PC 画面：
+ écran(s) en capture rapide. Vise un écran et serre le grip pour le déplacer.	 screen(s) with fast capture. Point at a screen and squeeze the grip to move it.	 个屏幕已启用快速捕获。指向屏幕并按住握把即可移动。	 画面を高速キャプチャ中。画面を指してグリップを握ると移動できます。
+Écran PC : capture rapide indisponible (	PC screen: fast capture unavailable (	电脑屏幕：无法使用快速捕获（	PC 画面：高速キャプチャを使用できません（
+), affichage simple de l'écran principal.	), showing the main screen in simple mode.	），以简单模式显示主屏幕。	）。メイン画面をシンプルモードで表示します。
+aucun écran branché sur la carte graphique de SteamVR.	no screen connected to SteamVR's graphics card.	没有屏幕连接到 SteamVR 使用的显卡。	SteamVR のグラフィックカードに画面が接続されていません。
+Le casque est déjà connecté. Bon jeu !	The headset is already connected. Have fun!	头显已连接。祝你玩得愉快！	ヘッドセットは接続済みです。楽しんで！
+Plus d'image dans le casque : relance de l'appli du casque (	No picture in the headset: restarting the headset app (	头显没有画面：正在重启头显应用（	ヘッドセットに映像がありません：アプリを再起動中（
+Si l'image ne revient pas, clique sur Déconnecter puis Connecter.	If the picture doesn't come back, click Disconnect then Connect.	如果画面没有恢复，请点击“断开”再点击“连接”。	映像が戻らない場合は、「切断」してから「接続」をクリックしてください。
+L'appli du casque a planté : relance. SteamVR et ton jeu restent ouverts.	The headset app crashed: restarting it. SteamVR and your game stay open.	头显应用崩溃：正在重启。SteamVR 和游戏保持打开。	ヘッドセットのアプリがクラッシュしました：再起動します。SteamVR とゲームは開いたままです。
+SteamVR a planté	SteamVR crashed	SteamVR 崩溃了	SteamVR がクラッシュしました
+ (en cause : 	 (caused by: 	（原因：	（原因：
+Deuxième plantage en peu de temps : clique sur Connecter quand tu veux réessayer.	Second crash in a short time: click Connect when you want to try again.	短时间内第二次崩溃：想重试时请点击“连接”。	短時間に2回目のクラッシュです：再試行するときは「接続」をクリックしてください。
+Reconnexion automatique…	Reconnecting automatically…	正在自动重新连接…	自動的に再接続しています…
+Images par seconde	Frames per second	每秒帧数	フレームレート
+Plus il y a d'images, plus un geste rapide paraît fluide. Voici les images reçues pendant un même coup de sabre.	The more frames, the smoother a fast move looks. These are the frames you get during one saber swing.	帧数越多，快速动作看起来越流畅。下图是同一次挥剑期间收到的画面。	フレームが多いほど速い動きがなめらかに見えます。同じ一振りの間に届くフレームの比較です。
+Mouvements un peu saccadés.	Motion a bit choppy.	动作略有卡顿。	動きが少しカクつきます。
+Correct pour la plupart des jeux.	Fine for most games.	适合大多数游戏。	ほとんどのゲームで十分です。
+Fluide : le bon équilibre.	Smooth: the right balance.	流畅：最佳平衡。	なめらか：ちょうど良いバランス。
+Très fluide, idéal en jeu rapide.	Very smooth, ideal for fast games.	非常流畅，适合快节奏游戏。	とてもなめらか。動きの速いゲームに最適。
+Résolution par œil	Resolution per eye	单眼分辨率	片目の解像度
+Le nombre de pixels calculés pour chaque œil. C'est le réglage qui demande le plus à la carte graphique.	The number of pixels rendered for each eye. This is the setting that asks the most of the graphics card.	每只眼睛渲染的像素数量。这是最消耗显卡的设置。	片目ごとに描画するピクセル数。グラフィックボードへの負荷が最も大きい設定です。
+Flou, textes durs à lire.	Blurry, text hard to read.	模糊，文字难以辨认。	ぼやけて文字が読みにくい。
+Correct : autant de pixels que l'écran du Quest 3.	Good: as many pixels as the Quest 3 screen.	良好：与 Quest 3 屏幕像素相同。	良好：Quest 3 の画面と同じ画素数。
+Plus net, bords plus propres.	Sharper, cleaner edges.	更清晰，边缘更干净。	よりくっきり、輪郭もきれい。
+Très net, bords lisses.	Very sharp, smooth edges.	非常清晰，边缘平滑。	とても鮮明で輪郭もなめらか。
+Détails fins, très lourd.	Fine detail, very heavy.	细节精细，负荷很大。	細部まで精細、とても重い。
+Le maximum, très lourd.	The maximum, very heavy.	最高画质，负荷很大。	最高画質、とても重い。
+La quantité de données envoyée au casque chaque seconde. Trop bas, des carrés apparaissent dans les détails et les mouvements.	The amount of data sent to the headset every second. Too low, and blocks appear in details and motion.	每秒发送到头显的数据量。过低时，细节和运动中会出现方块。	毎秒ヘッドセットに送るデータ量。低すぎると細部や動きにブロックノイズが出ます。
+Carrés visibles, détails effacés. Seulement si le câble est lent.	Visible blocks, lost detail. Only if the cable is slow.	可见方块，细节丢失。仅适合慢速数据线。	ブロックが見え、細部が消えます。遅いケーブルの場合のみ。
+Image propre, quelques traces autour des détails.	Clean picture, a few traces around details.	画面干净，细节周围有少量痕迹。	きれいな映像。細部の周りに少し乱れが出ます。
+Presque comme l'original. Plus haut, le casque peut saccader.	Almost like the original. Higher, the headset may stutter.	几乎与原画一致。再高头显可能卡顿。	ほぼ元の映像どおり。これ以上はカクつくことがあります。
+Câble USB 2.0	USB 2.0 cable	USB 2.0 数据线	USB 2.0 ケーブル
+Câble USB 3	USB 3 cable	USB 3 数据线	USB 3 ケーブル
+Codec vidéo	Video codec	视频编码	映像コーデック
+La façon de compresser l'image. Au même débit, un codec récent garde plus de détails.	How the picture is compressed. At the same bitrate, a recent codec keeps more detail.	图像的压缩方式。相同码率下，较新的编码保留更多细节。	映像の圧縮方式。同じビットレートなら新しいコーデックほど細部が残ります。
+Simple à lire pour le casque, mais demande plus de débit et limite la résolution.	Easy for the headset to read, but needs more bitrate and limits the resolution.	头显解码轻松，但需要更高码率且分辨率受限。	ヘッドセットの負担は軽いが、高いビットレートが必要で解像度に制限あり。
+Le bon choix pour presque tout le monde.	The right choice for almost everyone.	几乎适合所有人的选择。	ほとんどの人におすすめ。
+Le plus propre. Quest 3 ou 3S obligatoire.	The cleanest. Requires a Quest 3 or 3S.	画面最干净。需要 Quest 3 或 3S。	最もきれい。Quest 3 / 3S が必要です。
+ou mieux	or better	或更好	以上
+Fovéation	Foveation	注视点渲染	フォビエーション
+Le centre de l'image reste net, les bords sont envoyés avec moins de détails. On le voit surtout en bougeant les yeux sans tourner la tête.	The center of the picture stays sharp, the edges are sent with less detail. You notice it mostly when moving your eyes without turning your head.	画面中心保持清晰，边缘以较少细节发送。只转动眼睛而不转头时最明显。	中央はくっきりのまま、周辺は細部を減らして送ります。頭を動かさず目だけ動かすと気づきます。
+Désactivée	Off	关闭	オフ
+Activée	On	开启	オン
+désactivée	off	关闭	オフ
+activée	on	开启	オン
+Net partout. Conseillé avec un câble USB 3.	Sharp everywhere. Recommended with a USB 3 cable.	处处清晰。推荐搭配 USB 3 数据线。	全体がくっきり。USB 3 ケーブルならこちらがおすすめ。
+Bords flous, mais vidéo plus légère à envoyer.	Blurry edges, but a lighter video to send.	边缘模糊，但视频更轻。	周辺はぼやけますが、送る映像は軽くなります。
+ou câble USB 2.0	or USB 2.0 cable	或 USB 2.0 数据线	または USB 2.0 ケーブル
+Matériel conseillé	Recommended hardware	推荐硬件	おすすめの機器
+Cartes graphiques conseillées (à titre indicatif)	Recommended graphics cards (as a guide)	推荐显卡（仅供参考）	おすすめのグラフィックボード（目安）
+Conseillé pour ta carte	Recommended for your card	推荐给你的显卡	あなたのカードへのおすすめ
+HEVC ou AV1	HEVC or AV1	HEVC 或 AV1	HEVC または AV1
+Images de démonstration zoomées : dans le casque, l'écart est plus discret.	Zoomed demo pictures: in the headset, the difference is subtler.	放大的演示图像：在头显中差异没有这么明显。	拡大したデモ画像です。ヘッドセットでは差はもっと控えめです。
+# Repris de SunQuest 0.2.0 : son de Windows, réglages de SteamVR
+Allumer un tracker ouvre SteamVR	Turning on a tracker opens SteamVR	打开追踪器时启动 SteamVR	トラッカーの電源でSteamVRを開く
+Son de Windows remis comme avant : 	Windows sound put back as before: 	Windows 声音设置已恢复：	Windows のサウンド設定を元に戻しました：
+Sortie son et micro non notés : 	Sound output and microphone not saved: 	未能记录声音输出和麦克风：	音声出力とマイクを記録できませんでした：
+Sortie son et micro non remis : 	Sound output and microphone not restored: 	未能恢复声音输出和麦克风：	音声出力とマイクを元に戻せませんでした：
+Branche le casque avec un câble USB, accepte le débogage dans le casque, puis clique de nouveau.	Plug the headset in with a USB cable, accept debugging in the headset, then click again.	用 USB 线连接头显，在头显中允许调试，然后再次点击。	ヘッドセットをUSBで接続し、デバッグを許可してからもう一度クリック。
+Accepte « Autoriser le débogage USB » dans le casque, puis clique de nouveau.	Accept "Allow USB debugging" in the headset, then click again.	在头显中允许“USB 调试”，然后再次点击。	ヘッドセットで「USBデバッグを許可」を承認し、もう一度クリック。
+SteamVR avait bloqué des pilotes après un plantage : réactivés.	SteamVR had blocked some drivers after a crash: re-enabled.	SteamVR 在崩溃后屏蔽了一些驱动：已重新启用。	クラッシュ後に SteamVR が一部のドライバーをブロックしていました：再び有効にしました。
+Impossible de réactiver les pilotes dans SteamVR : 	Could not re-enable the drivers in SteamVR: 	无法在 SteamVR 中重新启用驱动：	SteamVR でドライバーを再び有効にできませんでした：
+Réglages de SteamVR non changés : 	SteamVR settings not changed: 	未能更改 SteamVR 设置：	SteamVR の設定を変更できませんでした：

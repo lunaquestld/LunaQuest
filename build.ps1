@@ -72,7 +72,7 @@ foreach ($p in $pngs) { $w.Write($p) }
 $w.Close()
 
 # ---- Version publique (affichée dans l'installateur et dans « Applications installées »).
-$version = "0.4.1"
+$version = "0.5.0"
 $versionCs = "$bin\Version.cs"
 Set-Content -Encoding utf8 $versionCs "[assembly: System.Reflection.AssemblyVersion(""$version.0"")]`r`n[assembly: System.Reflection.AssemblyFileVersion(""$version.0"")]"
 
@@ -88,7 +88,7 @@ Push-Location $bin
     /r:"$fw\System.IO.Compression.dll" /r:"$fw\System.IO.Compression.FileSystem.dll" `
     /r:"$fw\System.Runtime.dll" /r:"$fw\System.Runtime.WindowsRuntime.dll" /r:"$fw\System.Runtime.InteropServices.WindowsRuntime.dll" `
     /r:"$winmd\Windows.Foundation.winmd" /r:"$winmd\Windows.Devices.winmd" /r:"$winmd\Windows.Storage.winmd" `
-    "$PSScriptRoot\src\LunaQuest.cs" "$PSScriptRoot\src\DesktopViewer.cs" "$PSScriptRoot\src\BaseStations.cs" "$PSScriptRoot\src\AlvrLink.cs" `
+    "$PSScriptRoot\src\LunaQuest.cs" "$PSScriptRoot\src\DesktopViewer.cs" "$PSScriptRoot\src\GpuScreens.cs" "$PSScriptRoot\src\BaseStations.cs" "$PSScriptRoot\src\AlvrLink.cs" "$PSScriptRoot\src\QualityTip.cs" "$PSScriptRoot\src\SteamVr.cs" "$PSScriptRoot\src\Son.cs" `
     "$PSScriptRoot\src\Lang.cs" "$PSScriptRoot\src\Intro.cs" "$PSScriptRoot\src\openvr_api.cs" "$versionCs"
 $appExit = $LASTEXITCODE
 Pop-Location

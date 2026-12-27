@@ -24,6 +24,8 @@ namespace LunaQuest
     {
         public static volatile int Port = 8082;
         static volatile AlvrStats latest;
+        // Lien ouvert avec la partie PC d'ALVR : dans ce cas, « pas de statistiques » veut vraiment dire « pas de flux ».
+        public static volatile bool Online;
         static Thread thread;
 
         // Dernières statistiques, ou null si ALVR n'en a pas envoyé depuis 3 secondes (pas de flux).
@@ -56,6 +58,7 @@ namespace LunaQuest
                         ws.Options.SetRequestHeader("X-ALVR", "true");
                         ws.ConnectAsync(new Uri("ws://127.0.0.1:" + Port + "/api/events"), CancellationToken.None).Wait(5000);
                         if (ws.State != WebSocketState.Open) { Thread.Sleep(3000); continue; }
+                        Online = true;
                         var message = new MemoryStream();
                         while (ws.State == WebSocketState.Open)
                         {
@@ -72,6 +75,7 @@ namespace LunaQuest
                     }
                 }
                 catch { }
+                Online = false;
                 Thread.Sleep(3000);
             }
         }

@@ -8,7 +8,7 @@
 
 [Site officiel](https://lunaquest-by-ld.netlify.app) · [Télécharger la dernière version](../../releases/latest) · [Mentions légales](https://lunaquest-by-ld.netlify.app/mentions-legales.html)
 
-![Version](https://img.shields.io/badge/version-0.4.1-ff1f2e) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-2d5bff) ![Licence](https://img.shields.io/badge/licence-MIT-8fb2ff)
+![Version](https://img.shields.io/badge/version-0.5.0-ff1f2e) ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-2d5bff) ![Licence](https://img.shields.io/badge/licence-MIT-8fb2ff)
 
 </div>
 
@@ -20,6 +20,18 @@ Une superbe alternative si ta connexion sans fil n'est pas au top.
 > **Envie de jouer sans fil ?** [SunQuest](https://github.com/lunaquestld/SunQuest) est la version Wi-Fi de LunaQuest,
 > façon Virtual Desktop : SteamVR démarre tout seul quand tu ouvres l'appli dans le casque.
 > Les deux s'installent côte à côte.
+
+## Nouveau dans la 0.5.0
+
+- **Son et micro de Windows rendus après le jeu** : SteamVR les change et ne les remet pas, LunaQuest s'en charge, même après un plantage.
+- **SteamVR bloqué après un plantage** (« mode sans échec ») : tous les pilotes sont réactivés à la connexion, pas seulement ALVR.
+- **Plantage pendant un jeu** : le journal nomme le pilote responsable et LunaQuest se reconnecte. Un plantage à la simple fermeture de SteamVR est ignoré.
+- **Coupure d'image** : l'appli du casque est relancée toute seule, SteamVR et ton jeu restent ouverts.
+- **Allumer un tracker n'ouvre plus SteamVR**, si tu le souhaites (Paramètres › Démarrage).
+- **Tous tes écrans dans le casque** : un panneau par écran, déplaçable en serrant le grip.
+- **Aperçu des réglages de qualité** : passe la souris sur un réglage pour voir son effet et les cartes graphiques conseillées.
+- **Jeux OpenXR** : SteamVR est remis comme moteur par défaut si un autre logiciel VR a pris sa place.
+- LunaQuest et SunQuest ouverts ensemble : LunaQuest ne ferme plus SunQuest à la déconnexion.
 
 ## Nouveau dans la 0.4.1
 
@@ -63,7 +75,7 @@ Une superbe alternative si ta connexion sans fil n'est pas au top.
 
 ## Installation
 
-1. Télécharge `LunaQuest-0.4.1-Setup.zip` dans les [releases](../../releases/latest).
+1. Télécharge `LunaQuest-0.5.0-Setup.zip` dans les [releases](../../releases/latest).
 2. Décompresse-le et lance `LunaQuest-Setup.exe`.
    L'installateur n'est pas encore signé : si Windows affiche « Windows a protégé votre ordinateur »,
    clique sur **Informations complémentaires** puis **Exécuter quand même**.
@@ -80,12 +92,13 @@ Le lanceur est écrit en C# et se compile avec le compilateur fourni avec Window
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Résultat : `bin\LunaQuest.exe`, `bin\LunaQuest-Setup.exe` et `dist\LunaQuest-0.4.1-Setup.zip`.
+Résultat : `bin\LunaQuest.exe`, `bin\LunaQuest-Setup.exe` et `dist\LunaQuest-0.5.0-Setup.zip`.
 L'appli du casque et la partie PC d'ALVR se compilent à part : voir [`alvr/`](alvr/README.md).
 
 | Dossier | Contenu |
 |---|---|
-| `src/` | Code du lanceur (`LunaQuest.cs`), de l'écran PC et des perfs dans le casque (`DesktopViewer.cs`), des base stations (`BaseStations.cs`), du lien avec ALVR (`AlvrLink.cs`), des traductions (`Lang.cs`), de l'animation et du tutoriel (`Intro.cs`) et de l'installateur (`Setup.cs`) |
+| `src/` | Code du lanceur (`LunaQuest.cs`), de l'écran PC et des perfs dans le casque (`DesktopViewer.cs`), des base stations (`BaseStations.cs`), du lien avec ALVR (`AlvrLink.cs`), des réglages de SteamVR (`SteamVr.cs`), du son de Windows rendu après un jeu (`Son.cs`), de la capture des écrans (`GpuScreens.cs`), de l'aperçu des réglages (`QualityTip.cs`), des traductions (`Lang.cs`), de l'animation et du tutoriel (`Intro.cs`) et de l'installateur (`Setup.cs`) |
+| `tests/` | Essais sans casque : `tests\essais.ps1` |
 | `alvr/` | Modifications d'ALVR : appli du casque et partie PC (suivi du corps FBE) |
 | `site/` | Site web de LunaQuest |
 | `res/` | Licences des composants tiers et réglages ALVR de départ |
