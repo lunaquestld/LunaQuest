@@ -1,6 +1,6 @@
 <html lang="fr" data-product="sun">
 <title>SunQuest – PC VR sans fil pour Meta Quest</title>
-<meta name="description" content="SunQuest : joue à tes jeux PC VR sur ton Meta Quest sans fil, par le Wi-Fi, comme avec Virtual Desktop. Gratuit, SteamVR démarre tout seul, basé sur ALVR.">
+<meta name="description" content="SunQuest : joue à tes jeux PC VR sur ton Meta Quest sans fil, par le Wi-Fi, comme avec Virtual Desktop. Tes écrans flottent dans ta pièce, tes jeux se lancent en un clic. Gratuit, basé sur ALVR.">
 <link rel="alternate" hreflang="fr" href="https://lunaquest-by-ld.netlify.app/sunquest/">
 <link rel="alternate" hreflang="en" href="https://lunaquest-by-ld.netlify.app/sunquest/en/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -347,6 +347,8 @@
     .contact { position: static; }
     .shot { transform: none; }
   }
+  @media (max-width: 1200px) { .nav { gap: 0; } .nav a { padding: 10px 7px; letter-spacing: .06em; white-space: nowrap; } }
+  @media (min-width: 641px) and (max-width: 960px) { .pill { display: none; } .nav a { font-size: 11px; padding: 10px 5px; letter-spacing: .02em; } }
   @media (max-width: 640px) {
     .nav { display: none; }
     .pill { margin-left: auto; }
@@ -404,13 +406,14 @@
           <dl>
             <div><dt>Idée</dt><dd>Imaginé par LD</dd></div>
             <div><dt>Réalisation</dt><dd>Développé avec l'IA Claude</dd></div>
-            <div><dt>Version</dt><dd>Early Access 0.1.0</dd></div>
+            <div><dt>Version</dt><dd>Early Access 0.2.0</dd></div>
           </dl>
         </div>
       </div>
     </div>
     <nav class="nav" aria-label="Sections">
       <a href="#fonctionnalites">Fonctions</a>
+      <a href="#ecrans">Écrans</a>
       <a href="#wifi">Wi-Fi</a>
       <a href="#fbe">FBE</a>
       <a href="#apercu">Aperçu</a>
@@ -419,7 +422,7 @@
       <a href="#support">Support</a>
       <a href="en/" hreflang="en" lang="en" title="English version">EN</a>
     </nav>
-    <span class="pill">Early Access 0.1.0</span>
+    <span class="pill">Early Access 0.2.0</span>
   </div>
 </header>
 
@@ -439,9 +442,9 @@
           <div class="slash" aria-hidden="true"></div>
           <span class="tag-ld" aria-hidden="true">by LD</span>
         </div>
-        <p class="lead">Joue à tes jeux PC VR sur ton Quest <b>sans fil</b>, par le Wi-Fi, comme avec Virtual Desktop. Ouvre l'appli dans le casque : <b>SteamVR démarre tout seul</b> sur le PC et ta bibliothèque de jeux s'affiche devant toi.</p>
+        <p class="lead">Joue à tes jeux PC VR sur ton Quest <b>sans fil</b>, par le Wi-Fi, comme avec Virtual Desktop. Ouvre l'appli dans le casque : <b>tes écrans de PC flottent dans ta pièce</b>. Choisis un jeu, SteamVR se lance et se ferme tout seul.</p>
         <div class="cta">
-          <a class="btn btn-dl magnet" id="download" href="../download/SunQuest-0.1.0-Setup.zip" download>Télécharger <small>v0.1.0 · Windows · 22 Mo</small></a>
+          <a class="btn btn-dl magnet" id="download" href="../download/SunQuest-0.2.0-Setup.zip" download>Télécharger <small>v0.2.0 · Windows · 22 Mo</small></a>
           <a class="btn btn-ghost magnet" href="#apercu">Voir l'aperçu</a>
         </div>
         <div class="hero-meta"><span>Windows 10 / 11</span><span>Quest 2 · 3 · 3S · Pro</span><span>Basé sur ALVR</span></div>
@@ -449,15 +452,15 @@
       <div class="stage" id="stage">
         <div class="sun" aria-hidden="true"></div>
         <figure class="shot" id="shot">
-          <img src="../img/sunquest/connexion.png" width="1100" height="760" alt="Fenêtre de SunQuest : état du réseau et du casque, bouton Connecter et journal">
+          <img src="../img/sunquest/accueil.png" width="1100" height="760" alt="Accueil de SunQuest : la session, les jeux VR, les trackers et le journal">
         </figure>
       </div>
     </section>
   </div>
 
   <div class="marquee" aria-hidden="true"><div class="track">
-    <span>Sans câble</span><span>Ouvre et joue</span><span>Tes jeux dans le casque</span><span>Early Access 0.1.0</span><span>Imaginé par LD</span>
-    <span>Sans câble</span><span>Ouvre et joue</span><span>Tes jeux dans le casque</span><span>Early Access 0.1.0</span><span>Imaginé par LD</span>
+    <span>Sans câble</span><span>Ouvre et joue</span><span>Tes jeux dans le casque</span><span>Early Access 0.2.0</span><span>Imaginé par LD</span>
+    <span>Sans câble</span><span>Ouvre et joue</span><span>Tes jeux dans le casque</span><span>Early Access 0.2.0</span><span>Imaginé par LD</span>
   </div></div>
   <div class="marquee alt" aria-hidden="true"><div class="track">
     <span>Réalisé avec Claude</span><span>La version Wi-Fi de LunaQuest</span><span>Pas besoin d'un PC de la NASA</span><span>SunQuest</span>
@@ -473,7 +476,7 @@
       </div>
       <div class="why">
         <article class="tilt"><div class="big">0 câble</div><h3>Libre de tes mouvements</h3><p>Un câble USB une seule fois pour installer l'appli du casque, puis plus jamais.</p></article>
-        <article class="tilt"><div class="big">0 clic</div><h3>Ouvre et joue</h3><p>Ouvre SunQuest dans le casque : le PC l'entend sur le réseau et démarre SteamVR tout seul.</p></article>
+        <article class="tilt"><div class="big">0 clic</div><h3>Ouvre et joue</h3><p>Ouvre SunQuest dans le casque : le PC l'entend sur le réseau et t'envoie tes écrans.</p></article>
         <article class="tilt"><div class="big">0 Meta</div><h3>Pas d'interface lourde</h3><p>Une fenêtre légère qui attend ton casque près de l'horloge, sans l'appli Meta pour PC.</p></article>
       </div>
     </section>
@@ -486,7 +489,7 @@
       <div class="features">
         <article class="feature tilt"><span class="num">01</span>
           <div class="icon"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.5" r="1"/></svg></div>
-          <h3>Connexion toute seule</h3><p>SunQuest attend en fond sur le PC. Ouvre l'appli dans le casque et SteamVR démarre : rien à cliquer sur le PC.</p></article>
+          <h3>Connexion toute seule</h3><p>SunQuest attend en fond sur le PC. Ouvre l'appli dans le casque et tes écrans arrivent : rien à cliquer sur le PC.</p></article>
         <article class="feature tilt"><span class="num">02</span>
           <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
           <h3>Bibliothèque dans le casque</h3><p>Tes jeux VR avec leur jaquette, les derniers joués d'abord. Vise, appuie sur la gâchette, ça se lance. Un bouton ferme le jeu en cours.</p></article>
@@ -501,13 +504,30 @@
           <h3>Réglages ALVR intégrés</h3><p>Images par seconde, débit, codec, résolution, son, micro et préréglages par jeu, sans ouvrir ALVR. Pare-feu de Windows ouvert pour toi.</p></article>
         <article class="feature tilt"><span class="num">06</span>
           <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-          <h3>Écran du PC dans le casque</h3><p>Double appui sur le bouton menu gauche : ton bureau Windows s'affiche devant toi, avec le pointeur laser comme souris.</p></article>
+          <h3>Le PC pendant un jeu</h3><p>Double appui sur le bouton menu gauche : ton bureau Windows s'affiche devant toi en pleine partie, avec le pointeur laser comme souris.</p></article>
+      </div>
+    </section>
+
+    <section id="ecrans" aria-labelledby="ecrans-titre">
+      <div class="head reveal">
+        <p class="eyebrow">Nouveau · 0.2.0</p>
+        <h2 id="ecrans-titre">Tes écrans flottent <span class="b">dans ta pièce.</span></h2>
+        <p>Ouvre SunQuest dans le casque : tes écrans de PC apparaissent autour de toi, dans ta vraie pièce, sans passer par SteamVR.</p>
+      </div>
+      <div class="fbe">
+        <div class="fbe-modes">
+          <article class="tilt fbe-mode"><h3>Déplace, agrandis</h3><p>Un écran virtuel par écran du PC, avec le son. Attrape-les, éloigne-les, ou agrandis-les avec les deux mains.</p></article>
+          <article class="tilt fbe-mode"><h3>Laser, pincement ou doigt</h3><p>Vise avec la manette, pince avec la main, ou touche l'écran du doigt comme une tablette.</p></article>
+          <article class="tilt fbe-mode"><h3>Fenêtres et clavier</h3><p>Détache une fenêtre du PC et pose-la où tu veux. Un clavier flottant suit la disposition de ton Windows.</p></article>
+          <article class="tilt fbe-mode"><h3>Un jeu, puis retour</h3><p>Choisis un jeu : SteamVR démarre en coulisses. Garde les deux joysticks enfoncés 2 secondes pour revenir à tes écrans.</p></article>
+        </div>
+        <figure class="fbe-shot"><img src="../img/sunquest/casque.png" width="1100" height="760" alt="Panneaux de SunQuest dans le casque : la liste des jeux VR et la barre de commandes" loading="lazy"></figure>
       </div>
     </section>
 
     <section id="wifi" aria-labelledby="wifi-titre">
       <div class="head reveal">
-        <p class="eyebrow">Nouveau · 0.1.0</p>
+        <p class="eyebrow">Réseau</p>
         <h2 id="wifi-titre">Ton réseau, <span class="b">passé au crible.</span></h2>
         <p>Une image fluide sans fil dépend surtout de ton réseau. L'onglet Wi-Fi te dit ce qui va, ce qui coince, et le débit vidéo à mettre.</p>
       </div>
@@ -532,6 +552,7 @@
         <div class="fbe-modes">
           <article class="tilt fbe-mode"><h3>FBE Unique</h3><p>Tout le corps estimé par les caméras du Quest : torse, hanches, coudes, genoux et pieds. Aucun tracker à acheter.</p></article>
           <article class="tilt fbe-mode"><h3>FBT</h3><p>Seulement tes vrais trackers (Vive, Tundra…) et tes bases, avec l'aperçu en direct et la batterie de chaque tracker.</p></article>
+          <article class="tilt fbe-mode"><h3>Trackers Vive verrouillés</h3><p>Une seule calibration de 12 secondes. Ensuite, SunQuest reconnaît ta pièce et recale tes trackers sur tes bases à chaque session.</p></article>
           <article class="tilt fbe-mode"><h3>Base stations</h3><p>Allume ou mets en veille tes bases 2.0 par le Bluetooth du PC. En FBT, elles s'allument toutes seules à la connexion.</p></article>
         </div>
         <figure class="fbe-shot"><img src="../img/sunquest/corps.png" width="1100" height="760" alt="Page Corps et trackers de SunQuest : modes FBE et aperçu 3D en direct des appareils" loading="lazy"></figure>
@@ -545,17 +566,19 @@
       </div>
       <div class="preview">
         <div class="tabs" role="tablist" aria-label="Écrans de SunQuest">
-          <button id="tab-connexion" role="tab" aria-selected="true" data-img="../img/sunquest/connexion.png" data-cap="Connexion : le réseau du PC, le casque, son Wi-Fi, ALVR et SteamVR en direct, le gros bouton Connecter, les options et le journal.">Connexion</button>
+          <button id="tab-accueil" role="tab" aria-selected="true" data-img="../img/sunquest/accueil.png" data-cap="Accueil : ta session, tes jeux VR en un clic, tes trackers verrouillés et le journal.">Accueil</button>
+          <button id="tab-casque" role="tab" aria-selected="false" data-img="../img/sunquest/casque.png" data-cap="Dans le casque : la liste de tes jeux VR et la barre qui flotte sous tes écrans (jeux, fenêtres, pièce, clavier, son, trackers).">Dans le casque</button>
+          <button id="tab-outils" role="tab" aria-selected="false" data-img="../img/sunquest/outils.png" data-cap="État et outils : le réseau, le casque, son Wi-Fi, ALVR et SteamVR en direct, l'appairage sans fil et le bouton Filmer.">État et outils</button>
           <button id="tab-wifi" role="tab" aria-selected="false" data-img="../img/sunquest/wifi.png" data-cap="Wi-Fi : la carte réseau du PC, le Wi-Fi du casque, le test de ping, le pare-feu et le débit vidéo conseillé pour ton réseau.">Wi-Fi</button>
           <button id="tab-reglages" role="tab" aria-selected="false" data-img="../img/sunquest/reglages.png" data-cap="Réglages ALVR : images par seconde, débit, codec, résolution, son, micro, fovéation, l'adresse du casque et tes préréglages.">Réglages ALVR</button>
           <button id="tab-corps" role="tab" aria-selected="false" data-img="../img/sunquest/corps.png" data-cap="Corps et trackers : les modes FBE Unique et FBT, l'aperçu 3D en direct de tes appareils et tes base stations.">Corps et trackers</button>
           <button id="tab-parametres" role="tab" aria-selected="false" data-img="../img/sunquest/parametres.png" data-cap="Paramètres : la langue, le thème (Soleil par défaut) et l'animation de démarrage.">Paramètres</button>
           <button id="tab-guide" role="tab" aria-selected="false" data-img="../img/sunquest/guide.png" data-cap="Guide : les six étapes pour passer de zéro à ton premier jeu sans fil.">Guide</button>
         </div>
-        <div class="viewer" id="viewer" role="tabpanel" aria-labelledby="tab-connexion">
-          <img id="preview-img" src="../img/sunquest/connexion.png" width="1100" height="760" alt="Écran Connexion de SunQuest">
+        <div class="viewer" id="viewer" role="tabpanel" aria-labelledby="tab-accueil">
+          <img id="preview-img" src="../img/sunquest/accueil.png" width="1100" height="760" alt="Accueil de SunQuest : la session, les jeux VR, les trackers et le journal">
         </div>
-        <p class="caption" id="preview-cap">Connexion : le réseau du PC, le casque, son Wi-Fi, ALVR et SteamVR en direct, le gros bouton Connecter, les options et le journal.</p>
+        <p class="caption" id="preview-cap">Accueil : ta session, tes jeux VR en un clic, tes trackers verrouillés et le journal.</p>
       </div>
     </section>
 
@@ -597,20 +620,21 @@
     <section aria-labelledby="version-titre">
       <div class="release tilt">
         <span class="stamp" aria-hidden="true">Early Access</span>
-        <div class="version"><small>Version actuelle</small>0.1.0</div>
+        <div class="version"><small>Version actuelle</small>0.2.0</div>
         <div>
-          <h2 id="version-titre">La première version de SunQuest</h2>
+          <h2 id="version-titre">Tes écrans et tes jeux, sans les menus SteamVR</h2>
           <p>SunQuest fonctionne, mais il est encore en peaufinage : tes retours aident à l'améliorer.</p>
           <ul>
-            <li><b>Sans fil :</b> le casque s'annonce sur ton réseau et SteamVR démarre tout seul quand tu ouvres l'appli. ALVR passe en UDP, le mode du Wi-Fi.</li>
-            <li><b>Bibliothèque dans le casque :</b> tes jeux VR avec leur jaquette, lancés au pointeur laser, et un bouton pour fermer le jeu en cours.</li>
-            <li><b>Onglet Wi-Fi :</b> réseau du PC, Wi-Fi du casque, ping, pare-feu et débit conseillé en un clic.</li>
-            <li><b>ADB sans fil :</b> un seul passage par le câble pour installer SunQuest Client, l'appli du casque aux couleurs du soleil.</li>
-            <li><b>Repris de LunaQuest :</b> FBE, base stations, perfs dans le casque, écran du PC, filmer, langues et thèmes, lancement avec Windows.</li>
+            <li><b>Écrans flottants :</b> tes écrans de PC dans ta pièce, avec le son, sans SteamVR. Laser, mains ou doigt, fenêtres détachées et clavier.</li>
+            <li><b>Jeux en un clic :</b> dans le casque ou sur le PC. SteamVR s'ouvre et se ferme tout seul.</li>
+            <li><b>Trackers verrouillés :</b> une calibration de 12 secondes, puis SunQuest les recale sur tes base stations à chaque session.</li>
+            <li><b>Son :</b> micro du casque plus propre, plus de voix en double. La sortie son et le micro de Windows sont remis comme avant après le jeu.</li>
+            <li><b>Sécurité :</b> la première fois, le PC demande si c'est bien ton casque. Un casque inconnu ne voit rien.</li>
+            <li><b>Mise à jour :</b> tes réglages sont gardés. L'appli du casque change aussi : accepte sa mise à jour quand SunQuest la propose.</li>
             <li><b>Avec LunaQuest :</b> les deux s'installent côte à côte, chacun avec ses réglages. En passant de l'un à l'autre, SteamVR redémarre une fois.</li>
             <li><b>Avertissement Windows :</b> l'installateur n'est pas encore signé. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » puis « Exécuter quand même ».</li>
           </ul>
-          <p class="dl-row"><a class="btn btn-dl" href="../download/SunQuest-0.1.0-Setup.zip" download>Télécharger la 0.1.0</a></p>
+          <p class="dl-row"><a class="btn btn-dl" href="../download/SunQuest-0.2.0-Setup.zip" download>Télécharger la 0.2.0</a></p>
         </div>
       </div>
     </section>
@@ -721,7 +745,7 @@
 <footer>
   <div class="wrap">
     <span class="tagline">Imaginé par LD</span>
-    <span>Réalisé avec l'IA <b>Claude</b> · SunQuest Early Access 0.1.0 · Basé sur <a href="https://github.com/alvr-org/ALVR">ALVR</a> (open source) · Non affilié à Meta, à Valve ni à Virtual Desktop · <a href="https://github.com/lunaquestld/SunQuest" rel="noopener">Code source sur GitHub</a> · <a href="../mentions-legales.html">Mentions légales et confidentialité</a></span>
+    <span>Réalisé avec l'IA <b>Claude</b> · SunQuest Early Access 0.2.0 · Basé sur <a href="https://github.com/alvr-org/ALVR">ALVR</a> (open source) · Non affilié à Meta, à Valve ni à Virtual Desktop · <a href="https://github.com/lunaquestld/SunQuest" rel="noopener">Code source sur GitHub</a> · <a href="../mentions-legales.html">Mentions légales et confidentialité</a></span>
   </div>
 </footer>
 

@@ -347,6 +347,8 @@
     .contact { position: static; }
     .shot { transform: none; }
   }
+  @media (max-width: 1200px) { .nav { gap: 0; } .nav a { padding: 10px 7px; letter-spacing: .06em; white-space: nowrap; } }
+  @media (min-width: 641px) and (max-width: 960px) { .pill { display: none; } .nav a { font-size: 11px; padding: 10px 5px; letter-spacing: .02em; } }
   @media (max-width: 640px) {
     .nav { display: none; }
     .pill { margin-left: auto; }
@@ -397,7 +399,7 @@
           <dl>
             <div><dt>Idea</dt><dd>Imagined by LD</dd></div>
             <div><dt>Made with</dt><dd>Developed with the AI Claude</dd></div>
-            <div><dt>Version</dt><dd>Early Access 0.4.1</dd></div>
+            <div><dt>Version</dt><dd>Early Access 0.5.0</dd></div>
           </dl>
         </div>
       </div>
@@ -412,7 +414,7 @@
       <a href="#support">Support</a>
       <a href="../" hreflang="fr" lang="fr" title="Version française">FR</a>
     </nav>
-    <span class="pill">Early Access 0.4.1</span>
+    <span class="pill">Early Access 0.5.0</span>
   </div>
 </header>
 
@@ -434,7 +436,7 @@
         </div>
         <p class="lead">Play your PC VR games on your Quest <b>over a USB cable</b>, without the Meta app. A great alternative if you <b>don't have a good connection</b>.</p>
         <div class="cta">
-          <a class="btn btn-dl magnet" id="download" href="../download/LunaQuest-0.4.1-Setup.zip" download>Download <small>v0.4.1 · Windows · 21 MB</small></a>
+          <a class="btn btn-dl magnet" id="download" href="../download/LunaQuest-0.5.0-Setup.zip" download>Download <small>v0.5.0 · Windows · 22 MB</small></a>
           <a class="btn btn-ghost magnet" href="#preview">See the preview</a>
         </div>
         <div class="hero-meta"><span>Windows 10 / 11</span><span>Quest 2 · 3 · 3S · Pro</span><span>Based on ALVR</span></div>
@@ -449,8 +451,8 @@
   </div>
 
   <div class="marquee" aria-hidden="true"><div class="track">
-    <span>No Wi-Fi</span><span>One cable</span><span>No Meta app</span><span>Early Access 0.4.1</span><span>Imagined by LD</span>
-    <span>No Wi-Fi</span><span>One cable</span><span>No Meta app</span><span>Early Access 0.4.1</span><span>Imagined by LD</span>
+    <span>No Wi-Fi</span><span>One cable</span><span>No Meta app</span><span>Early Access 0.5.0</span><span>Imagined by LD</span>
+    <span>No Wi-Fi</span><span>One cable</span><span>No Meta app</span><span>Early Access 0.5.0</span><span>Imagined by LD</span>
   </div></div>
   <div class="marquee alt" aria-hidden="true"><div class="track">
     <span>Made with Claude</span><span>Plug and play</span><span>No NASA PC needed</span><span>LunaQuest</span>
@@ -500,18 +502,18 @@
 
     <section id="whats-new" aria-labelledby="new-title">
       <div class="head reveal">
-        <p class="eyebrow">New · 0.4.1</p>
-        <h2 id="new-title">Your app, <span class="b">your way.</span></h2>
-        <p>Four languages, eight themes, performance stats in the headset and a way to record your games. At startup, a saber slash opens the screen, then a short tutorial shows you each part of the app.</p>
+        <p class="eyebrow">New · 0.5.0</p>
+        <h2 id="new-title">Fewer drops, <span class="b">clearer settings.</span></h2>
+        <p>LunaQuest recovers better from crashes and drops, and explains every quality setting. Four languages, eight themes and a guided tutorial are still there.</p>
       </div>
       <div class="fbe">
         <div class="fbe-modes">
-          <article class="tilt fbe-mode"><h3>Languages and themes</h3><p>French, English, Chinese or Japanese. Black, white, blue, red, pink, purple, green or yellow theme.</p></article>
-          <article class="tilt fbe-mode"><h3>Stats in the headset</h3><p>Press both joysticks at the same time: frame rate, latency, bitrate and packet loss appear in front of you.</p></article>
-          <article class="tilt fbe-mode"><h3>Record</h3><p>One button records the headset stream as a video, saved in your Videos folder.</p></article>
-          <article class="tilt fbe-mode"><h3>The right controllers</h3><p>Quest 3 / 3S, Pro or 2 controllers recognized automatically, with the standard hand gestures in VRChat and other games.</p></article>
+          <article class="tilt fbe-mode"><h3>Settings explained</h3><p>Hover over a setting: a zoomed preview shows what it does, with the recommended graphics cards.</p></article>
+          <article class="tilt fbe-mode"><h3>Reconnection</h3><p>Image cut out? The headset app restarts on its own, while SteamVR and your game stay open. After a crash, the log names the driver responsible.</p></article>
+          <article class="tilt fbe-mode"><h3>Your sound comes back</h3><p>SteamVR changes the Windows sound output and microphone. LunaQuest puts them back after the game.</p></article>
+          <article class="tilt fbe-mode"><h3>All your screens</h3><p>One panel per PC screen in the headset. Aim at it and squeeze the grip to move it.</p></article>
         </div>
-        <figure class="fbe-shot"><img src="../img/parametres.png" width="1100" height="760" alt="LunaQuest Settings page: language, theme and startup animation" loading="lazy"></figure>
+        <figure class="fbe-shot"><img src="../img/apercu-qualite.png" width="1100" height="760" alt="LunaQuest ALVR settings: zoomed preview of the resolution and recommended graphics cards" loading="lazy"></figure>
       </div>
     </section>
 
@@ -539,7 +541,7 @@
       <div class="preview">
         <div class="tabs" role="tablist" aria-label="LunaQuest screens">
           <button id="tab-connexion" role="tab" aria-selected="true" data-img="../img/connexion.png" data-cap="Connection: live headset status, the big Connect button, the PC screen in the headset and a log of what's happening.">Connection</button>
-          <button id="tab-reglages" role="tab" aria-selected="false" data-img="../img/reglages.png" data-cap="ALVR settings: frame rate, bitrate, codec, resolution, sound, microphone, foveation and your presets, without opening ALVR.">ALVR settings</button>
+          <button id="tab-reglages" role="tab" aria-selected="false" data-img="../img/reglages.png" data-cap="ALVR settings: frame rate, bitrate, codec, resolution, sound, microphone, foveation and your presets, without opening ALVR. Hover over a setting to see what it does.">ALVR settings</button>
           <button id="tab-corps" role="tab" aria-selected="false" data-img="../img/corps.png" data-cap="Body and trackers: FBE Only and FBT modes, a live 3D preview of your devices, their tracking and battery, and your base stations.">Body and trackers</button>
           <button id="tab-parametres" role="tab" aria-selected="false" data-img="../img/parametres.png" data-cap="Settings: the language (French, English, Chinese, Japanese), the theme and the startup animation.">Settings</button>
           <button id="tab-guide" role="tab" aria-selected="false" data-img="../img/guide.png" data-cap="Guide: the six steps from zero to your first wired game.">Guide</button>
@@ -589,12 +591,15 @@
     <section aria-labelledby="version-title">
       <div class="release tilt">
         <span class="stamp" aria-hidden="true">Early Access</span>
-        <div class="version"><small>Current version</small>0.4.1</div>
+        <div class="version"><small>Current version</small>0.5.0</div>
         <div>
           <h2 id="version-title">Available in early access</h2>
           <p>LunaQuest works, but it's still being polished: your feedback helps improve it.</p>
           <ul>
-            <li><b>0.4.1:</b> your headset's controllers (Quest 3 / 3S, Pro or 2) in SteamVR, with the standard hand gestures in VRChat and other games. LunaQuest no longer opens twice.</li>
+            <li><b>0.5.0:</b> Windows sound and microphone restored after the game, reconnection after a drop or a crash, all your screens in the headset, quality settings preview.</li>
+            <li><b>SteamVR:</b> every driver is turned back on after a crash, and turning on a tracker no longer opens SteamVR if you don't want it to.</li>
+            <li><b>Hands:</b> the controllers stay connected and follow your hands. The separate hands with full finger tracking are removed.</li>
+            <li><b>Controllers:</b> your headset's controllers (Quest 3 / 3S, Pro or 2) in SteamVR, with the standard hand gestures in VRChat and other games. LunaQuest no longer opens twice.</li>
             <li><b>Languages and themes:</b> French, English, Chinese, Japanese and eight color themes. Startup animation and guided tutorial.</li>
             <li><b>In game:</b> stats in the headset (both joysticks), Record button, low battery alerts.</li>
             <li><b>Base stations:</b> on and sleep through Bluetooth, manually or automatically in FBT.</li>
@@ -603,7 +608,7 @@
             <li><b>Install:</b> a real installer, no admin rights, with a clean uninstall. Full tutorial included.</li>
             <li><b>Windows warning:</b> the installer isn't signed yet. If Windows shows “Windows protected your PC”, click “More info” then “Run anyway”.</li>
           </ul>
-          <p class="dl-row"><a class="btn btn-dl" href="../download/LunaQuest-0.4.1-Setup.zip" download>Download 0.4.1</a></p>
+          <p class="dl-row"><a class="btn btn-dl" href="../download/LunaQuest-0.5.0-Setup.zip" download>Download 0.5.0</a></p>
         </div>
       </div>
     </section>
@@ -714,7 +719,7 @@
 <footer>
   <div class="wrap">
     <span class="tagline">Imagined by LD</span>
-    <span>Made with the AI <b>Claude</b> · LunaQuest Early Access 0.4.1 · Based on <a href="https://github.com/alvr-org/ALVR">ALVR</a> (open source) · Not affiliated with Meta or Valve · <a href="https://github.com/lunaquestld/LunaQuest" rel="noopener">Source code on GitHub</a> · <a href="../mentions-legales.html" hreflang="fr">Legal notice and privacy (in French)</a> · <a href="../" hreflang="fr" lang="fr">Version française</a></span>
+    <span>Made with the AI <b>Claude</b> · LunaQuest Early Access 0.5.0 · Based on <a href="https://github.com/alvr-org/ALVR">ALVR</a> (open source) · Not affiliated with Meta or Valve · <a href="https://github.com/lunaquestld/LunaQuest" rel="noopener">Source code on GitHub</a> · <a href="../mentions-legales.html" hreflang="fr">Legal notice and privacy (in French)</a> · <a href="../" hreflang="fr" lang="fr">Version française</a></span>
   </div>
 </footer>
 

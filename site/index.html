@@ -347,6 +347,8 @@
     .contact { position: static; }
     .shot { transform: none; }
   }
+  @media (max-width: 1200px) { .nav { gap: 0; } .nav a { padding: 10px 7px; letter-spacing: .06em; white-space: nowrap; } }
+  @media (min-width: 641px) and (max-width: 960px) { .pill { display: none; } .nav a { font-size: 11px; padding: 10px 5px; letter-spacing: .02em; } }
   @media (max-width: 640px) {
     .nav { display: none; }
     .pill { margin-left: auto; }
@@ -397,7 +399,7 @@
           <dl>
             <div><dt>Idée</dt><dd>Imaginé par LD</dd></div>
             <div><dt>Réalisation</dt><dd>Développé avec l'IA Claude</dd></div>
-            <div><dt>Version</dt><dd>Early Access 0.4.1</dd></div>
+            <div><dt>Version</dt><dd>Early Access 0.5.0</dd></div>
           </dl>
         </div>
       </div>
@@ -412,7 +414,7 @@
       <a href="#support">Support</a>
       <a href="en/" hreflang="en" lang="en" title="English version">EN</a>
     </nav>
-    <span class="pill">Early Access 0.4.1</span>
+    <span class="pill">Early Access 0.5.0</span>
   </div>
 </header>
 
@@ -434,7 +436,7 @@
         </div>
         <p class="lead">Joue à tes jeux PC VR sur ton Quest <b>par câble USB</b>, sans l'appli Meta. Probablement une superbe alternative pour celles et ceux qui n'ont <b>pas une bonne connexion</b>.</p>
         <div class="cta">
-          <a class="btn btn-dl magnet" id="download" href="download/LunaQuest-0.4.1-Setup.zip" download>Télécharger <small>v0.4.1 · Windows · 21 Mo</small></a>
+          <a class="btn btn-dl magnet" id="download" href="download/LunaQuest-0.5.0-Setup.zip" download>Télécharger <small>v0.5.0 · Windows · 22 Mo</small></a>
           <a class="btn btn-ghost magnet" href="#apercu">Voir l'aperçu</a>
         </div>
         <div class="hero-meta"><span>Windows 10 / 11</span><span>Quest 2 · 3 · 3S · Pro</span><span>Basé sur ALVR</span></div>
@@ -449,8 +451,8 @@
   </div>
 
   <div class="marquee" aria-hidden="true"><div class="track">
-    <span>Pas de Wi-Fi</span><span>Un seul câble</span><span>Sans l'appli Meta</span><span>Early Access 0.4.1</span><span>Imaginé par LD</span>
-    <span>Pas de Wi-Fi</span><span>Un seul câble</span><span>Sans l'appli Meta</span><span>Early Access 0.4.1</span><span>Imaginé par LD</span>
+    <span>Pas de Wi-Fi</span><span>Un seul câble</span><span>Sans l'appli Meta</span><span>Early Access 0.5.0</span><span>Imaginé par LD</span>
+    <span>Pas de Wi-Fi</span><span>Un seul câble</span><span>Sans l'appli Meta</span><span>Early Access 0.5.0</span><span>Imaginé par LD</span>
   </div></div>
   <div class="marquee alt" aria-hidden="true"><div class="track">
     <span>Réalisé avec Claude</span><span>Branche et joue</span><span>Pas besoin d'un PC de la NASA</span><span>LunaQuest</span>
@@ -500,18 +502,18 @@
 
     <section id="nouveautes" aria-labelledby="nouveau-titre">
       <div class="head reveal">
-        <p class="eyebrow">Nouveau · 0.4.1</p>
-        <h2 id="nouveau-titre">Ton appli, <span class="b">à ta façon.</span></h2>
-        <p>Quatre langues, huit thèmes, les perfs dans le casque et de quoi filmer tes parties. Au démarrage, un coup de sabre ouvre l'écran, puis un petit tutoriel te présente chaque partie de l'appli.</p>
+        <p class="eyebrow">Nouveau · 0.5.0</p>
+        <h2 id="nouveau-titre">Moins de coupures, <span class="b">plus de clarté.</span></h2>
+        <p>LunaQuest se remet mieux des plantages et des coupures, et t'explique chaque réglage de qualité. Quatre langues, huit thèmes et un tutoriel guidé t'attendent toujours.</p>
       </div>
       <div class="fbe">
         <div class="fbe-modes">
-          <article class="tilt fbe-mode"><h3>Langues et thèmes</h3><p>Français, anglais, chinois ou japonais. Thème noir, blanc, bleu, rouge, rose, violet, vert ou jaune.</p></article>
-          <article class="tilt fbe-mode"><h3>Perfs dans le casque</h3><p>Enfonce les deux joysticks en même temps : images par seconde, latence, débit et pertes s'affichent devant toi.</p></article>
-          <article class="tilt fbe-mode"><h3>Filmer</h3><p>Un bouton enregistre le flux du casque en vidéo, rangée dans ton dossier Vidéos.</p></article>
-          <article class="tilt fbe-mode"><h3>Toujours prêt</h3><p>Alertes de batterie faible, lancement avec Windows près de l'horloge et vérification des mises à jour.</p></article>
+          <article class="tilt fbe-mode"><h3>Réglages expliqués</h3><p>Passe la souris sur un réglage : un aperçu zoomé montre son effet, avec les cartes graphiques conseillées.</p></article>
+          <article class="tilt fbe-mode"><h3>Reconnexion</h3><p>L'image se coupe ? L'appli du casque est relancée toute seule, SteamVR et ton jeu restent ouverts. Après un plantage, le journal nomme le pilote responsable.</p></article>
+          <article class="tilt fbe-mode"><h3>Ton son revient</h3><p>SteamVR change la sortie son et le micro de Windows. LunaQuest les remet comme avant après le jeu.</p></article>
+          <article class="tilt fbe-mode"><h3>Tous tes écrans</h3><p>Un panneau par écran du PC dans le casque. Vise-le et serre le grip pour le déplacer.</p></article>
         </div>
-        <figure class="fbe-shot"><img src="img/parametres.png" width="1100" height="760" alt="Page Paramètres de LunaQuest : langue, thème et animation de démarrage" loading="lazy"></figure>
+        <figure class="fbe-shot"><img src="img/apercu-qualite.png" width="1100" height="760" alt="Réglages ALVR de LunaQuest : aperçu zoomé de la résolution et cartes graphiques conseillées" loading="lazy"></figure>
       </div>
     </section>
 
@@ -539,7 +541,7 @@
       <div class="preview">
         <div class="tabs" role="tablist" aria-label="Écrans de LunaQuest">
           <button id="tab-connexion" role="tab" aria-selected="true" data-img="img/connexion.png" data-cap="Connexion : l'état du casque en direct, le gros bouton Connecter, l'écran du PC dans le casque et le journal de ce qui se passe.">Connexion</button>
-          <button id="tab-reglages" role="tab" aria-selected="false" data-img="img/reglages.png" data-cap="Réglages ALVR : images par seconde, débit, codec, résolution, son, micro, fovéation et tes préréglages, sans ouvrir ALVR.">Réglages ALVR</button>
+          <button id="tab-reglages" role="tab" aria-selected="false" data-img="img/reglages.png" data-cap="Réglages ALVR : images par seconde, débit, codec, résolution, son, micro, fovéation et tes préréglages, sans ouvrir ALVR. Passe la souris sur un réglage pour voir son effet.">Réglages ALVR</button>
           <button id="tab-corps" role="tab" aria-selected="false" data-img="img/corps.png" data-cap="Corps et trackers : les modes FBE Unique et FBT, l'aperçu 3D en direct de tes appareils, leur suivi et leur batterie, et tes base stations.">Corps et trackers</button>
           <button id="tab-parametres" role="tab" aria-selected="false" data-img="img/parametres.png" data-cap="Paramètres : la langue (français, anglais, chinois, japonais), le thème et l'animation de démarrage.">Paramètres</button>
           <button id="tab-guide" role="tab" aria-selected="false" data-img="img/guide.png" data-cap="Guide : les six étapes pour passer de zéro à ton premier jeu en filaire.">Guide</button>
@@ -588,12 +590,15 @@
     <section aria-labelledby="version-titre">
       <div class="release tilt">
         <span class="stamp" aria-hidden="true">Early Access</span>
-        <div class="version"><small>Version actuelle</small>0.4.1</div>
+        <div class="version"><small>Version actuelle</small>0.5.0</div>
         <div>
           <h2 id="version-titre">Disponible en accès anticipé</h2>
           <p>LunaQuest fonctionne, mais il est encore en peaufinage : tes retours aident à l'améliorer.</p>
           <ul>
-            <li><b>0.4.1 :</b> les manettes de ton casque (Quest 3 / 3S, Pro ou 2) dans SteamVR, avec les gestes de base dans VRChat et les autres jeux. LunaQuest ne s'ouvre plus en double.</li>
+            <li><b>0.5.0 :</b> son et micro de Windows rendus après le jeu, reconnexion après une coupure ou un plantage, tous tes écrans dans le casque, aperçu des réglages de qualité.</li>
+            <li><b>SteamVR :</b> tous les pilotes sont réactivés après un plantage, et allumer un tracker n'ouvre plus SteamVR si tu le souhaites.</li>
+            <li><b>Mains :</b> les manettes restent connectées et suivent tes mains. Les mains séparées avec suivi complet des doigts sont retirées.</li>
+            <li><b>Manettes :</b> les manettes de ton casque (Quest 3 / 3S, Pro ou 2) dans SteamVR, avec les gestes de base dans VRChat et les autres jeux. LunaQuest ne s'ouvre plus en double.</li>
             <li><b>Langues et thèmes :</b> français, anglais, chinois, japonais et huit thèmes de couleur. Animation de démarrage et tutoriel guidé.</li>
             <li><b>En jeu :</b> perfs dans le casque (deux joysticks), bouton Filmer, alertes de batterie faible.</li>
             <li><b>Base stations :</b> allumage et veille par Bluetooth, à la main ou automatiquement en FBT.</li>
@@ -602,7 +607,7 @@
             <li><b>Installation :</b> un vrai installateur, sans droits administrateur, avec désinstallation propre. Tutoriel complet fourni.</li>
             <li><b>Avertissement Windows :</b> l'installateur n'est pas encore signé. Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires » puis « Exécuter quand même ».</li>
           </ul>
-          <p class="dl-row"><a class="btn btn-dl" href="download/LunaQuest-0.4.1-Setup.zip" download>Télécharger la 0.4.1</a></p>
+          <p class="dl-row"><a class="btn btn-dl" href="download/LunaQuest-0.5.0-Setup.zip" download>Télécharger la 0.5.0</a></p>
         </div>
       </div>
     </section>
@@ -713,7 +718,7 @@
 <footer>
   <div class="wrap">
     <span class="tagline">Imaginé par LD</span>
-    <span>Réalisé avec l'IA <b>Claude</b> · LunaQuest Early Access 0.4.1 · Basé sur <a href="https://github.com/alvr-org/ALVR">ALVR</a> (open source) · Non affilié à Meta ni à Valve · <a href="https://github.com/lunaquestld/LunaQuest" rel="noopener">Code source sur GitHub</a> · <a href="mentions-legales.html">Mentions légales et confidentialité</a></span>
+    <span>Réalisé avec l'IA <b>Claude</b> · LunaQuest Early Access 0.5.0 · Basé sur <a href="https://github.com/alvr-org/ALVR">ALVR</a> (open source) · Non affilié à Meta ni à Valve · <a href="https://github.com/lunaquestld/LunaQuest" rel="noopener">Code source sur GitHub</a> · <a href="mentions-legales.html">Mentions légales et confidentialité</a></span>
   </div>
 </footer>
 
